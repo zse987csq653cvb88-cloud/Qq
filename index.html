@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -624,7 +623,7 @@
 
             return {
                 init: () => {
-                    const savedCfg = localStorage.getItem('g_cfg_pure');
+                    const savedCfg = localStorage.getItem('g_cfg_v2');
                     if (savedCfg) config = JSON.parse(savedCfg);
 
                     const d = new Date();
@@ -662,7 +661,7 @@
                     if (!isNaN(vB)) config.priceB = vB;
                     if (!isNaN(vC)) config.priceC = vC;
 
-                    localStorage.setItem('g_cfg_pure', JSON.stringify(config));
+                    localStorage.setItem('g_cfg_v2', JSON.stringify(config));
                     elements.dialog.close();
                     calculate();
                 }
