@@ -421,7 +421,7 @@
                         </div>
 
                         <div class="space-y-4">
-                            <!-- 1: 壓克力 — priceA = 180 -->
+                            <!-- 1: 壓克力 — priceA = 200 -->
                             <div class="price-row group">
                                 <div>
                                     <div class="text-base lg:text-lg font-bold text-stone-900">
@@ -552,8 +552,8 @@
                 ticketId: document.getElementById('ticket-id')
             };
 
-            // ★ 更新後的預設價格：壓克力 180、PS 110、藝術卡紙 200
-            let config = { priceA: 180, priceB: 110, priceC: 200 };
+            // ★ 更新後的預設價格：壓克力 200、PS 110、藝術卡紙 200
+            let config = { priceA: 200, priceB: 110, priceC: 200 };
             const formatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
             const updateText = (el, value, isMoney = false) => {
@@ -623,8 +623,14 @@
 
             return {
                 init: () => {
-                    const savedCfg = localStorage.getItem('g_cfg_v2');
-                    if (savedCfg) config = JSON.parse(savedCfg);
+                    const savedCfg = localStorage.getItem('g_cfg_v3');
+                    if (savedCfg) {
+                        config = JSON.parse(savedCfg);
+                    } else {
+                        const previousCfg = localStorage.getItem('g_cfg_v2');
+                        if (previousCfg) config = { ...JSON.parse(previousCfg), priceA: 200 };
+                        localStorage.setItem('g_cfg_v3', JSON.stringify(config));
+                    }
 
                     const d = new Date();
                     elements.date.textContent = d.toLocaleDateString('en-US', {year:'numeric', month:'2-digit', day:'2-digit'}).replace(/\//g, '.');
@@ -661,7 +667,7 @@
                     if (!isNaN(vB)) config.priceB = vB;
                     if (!isNaN(vC)) config.priceC = vC;
 
-                    localStorage.setItem('g_cfg_v2', JSON.stringify(config));
+                    localStorage.setItem('g_cfg_v3', JSON.stringify(config));
                     elements.dialog.close();
                     calculate();
                 }
