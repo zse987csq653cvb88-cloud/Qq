@@ -436,7 +436,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <!-- 2: PS 塑膠板 — priceB = 110 -->
+                            <!-- 2: PS 塑膠板 — priceB = 140 -->
                             <div class="price-row group">
                                 <div>
                                     <div class="text-base lg:text-lg font-bold text-stone-900">
@@ -552,8 +552,8 @@
                 ticketId: document.getElementById('ticket-id')
             };
 
-            // ★ 更新後的預設價格：壓克力 200、PS 110、藝術卡紙 200
-            let config = { priceA: 200, priceB: 110, priceC: 200 };
+            // ★ 更新後的預設價格：壓克力 200、PS 140、藝術卡紙 200
+            let config = { priceA: 200, priceB: 140, priceC: 200 };
             const formatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
             const updateText = (el, value, isMoney = false) => {
@@ -623,13 +623,22 @@
 
             return {
                 init: () => {
-                    const savedCfg = localStorage.getItem('g_cfg_v3');
+                    const savedCfg = localStorage.getItem('g_cfg_v4');
                     if (savedCfg) {
-                        config = JSON.parse(savedCfg);
+                        config = { ...config, ...JSON.parse(savedCfg) };
                     } else {
-                        const previousCfg = localStorage.getItem('g_cfg_v2');
-                        if (previousCfg) config = { ...JSON.parse(previousCfg), priceA: 200 };
-                        localStorage.setItem('g_cfg_v3', JSON.stringify(config));
+                        const previousV3 = localStorage.getItem('g_cfg_v3');
+                        const previousV2 = localStorage.getItem('g_cfg_v2');
+                        const previousCfg = previousV3 || previousV2;
+                        if (previousCfg) {
+                            const previous = JSON.parse(previousCfg);
+                            const oldPS = Number(previous.priceB);
+                            config = { ...config, ...previous };
+                            if (!previousV3) config.priceA = 200;
+                            // Replace previous PS rates once; keep independently customized rates.
+                            if (previous.priceB == null || oldPS === 110 || oldPS === 130) config.priceB = 140;
+                        }
+                        localStorage.setItem('g_cfg_v4', JSON.stringify(config));
                     }
 
                     const d = new Date();
@@ -667,7 +676,7 @@
                     if (!isNaN(vB)) config.priceB = vB;
                     if (!isNaN(vC)) config.priceC = vC;
 
-                    localStorage.setItem('g_cfg_v3', JSON.stringify(config));
+                    localStorage.setItem('g_cfg_v4', JSON.stringify(config));
                     elements.dialog.close();
                     calculate();
                 }
