@@ -228,21 +228,31 @@ button { cursor: pointer; font-family: inherit; }
 .dialog-btn-save:active { transform: translate(2px, 2px); box-shadow: none; }
 
 
-/* ===== 成本頁（與報價共用尺寸輸入） ===== */
+/* ===== 成本計算機頁 ===== */
 [hidden] { display: none !important; }
-.viewtabs { position: sticky; top: 56px; z-index: 40; display: grid; grid-template-columns: 1fr 1fr; background: var(--ink); border-bottom: 2px solid var(--ink); gap: 2px; }
-.viewtab { min-height: 48px; border: 0; border-radius: 0; background: var(--cream); color: var(--ink); font-family: var(--font-display); font-weight: 900; font-size: 18px; letter-spacing: .04em; display: flex; align-items: baseline; justify-content: center; gap: 8px; transition: background 160ms var(--ease); }
-.viewtab small { font-family: var(--font-mono); font-weight: 400; font-size: 10px; letter-spacing: .08em; color: var(--muted); }
-.viewtab[aria-selected="true"] { background: var(--lime); }
-.viewtab[aria-selected="true"] small { color: var(--ink); }
+.topbar-tab { border: 0; border-right: 2px solid var(--ink); border-radius: 0; font-family: inherit; text-align: left; color: var(--ink); cursor: pointer; transition: background 160ms var(--ease); }
+.topbar-tab[aria-selected="false"] { background: var(--cream); }
+.topbar-tab[aria-selected="true"] { background: var(--lime); }
+.topbar-tab:focus-visible { outline-offset: -4px; }
 .cost-section { display: none; flex-direction: column; gap: 16px; }
 .view-cost .cost-section { display: flex; }
 .view-cost .hero-stage, .view-cost .receipt-section, .view-cost .sticky-bar { display: none; }
-@media (max-width: 899px) { .view-cost .cost-section { order: -1; } }
 .cost-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
 .cost-title { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 28px; letter-spacing: -.02em; }
 .cost-size { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
-.cost-empty { margin: 0; padding: 20px; border: 2px dashed var(--ink); font-size: 14px; color: var(--muted); background: var(--surface); }
+.cost-empty { margin: 0; padding: 16px; border: 2px dashed var(--ink); font-size: 14px; color: var(--muted); background: var(--surface); }
+.cost-group { background: var(--surface); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+.cost-group h3 { margin: 0; padding: 10px 14px; background: var(--ink); color: var(--cream); font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+.cost-row { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 6px 12px; align-items: center; padding: 12px 14px; border-bottom: 1px dashed var(--muted); }
+.cost-row:last-child { border-bottom: 0; }
+.cost-row.best { background: color-mix(in srgb, var(--lime) 28%, var(--surface)); }
+.cr-name { font-weight: 700; font-size: 14px; }
+.cr-meta { grid-column: 1; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.cr-price { grid-column: 2; grid-row: 1 / span 2; width: 100%; min-height: 40px; border: 2px solid var(--ink); border-radius: 0; background: #fff; padding: 0 8px; font-family: var(--font-mono); font-size: 14px; text-align: right; }
+.cr-price::-webkit-inner-spin-button, .cr-price::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.cr-cost { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.cr-cost strong { font-family: var(--font-display); font-weight: 900; font-size: 24px; line-height: 1; color: var(--ink); letter-spacing: -.01em; }
+.cr-badge { padding: 2px 8px; background: var(--lime); color: var(--ink); font-weight: 700; border: 1.5px solid var(--ink); }
 .cost-plans { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
 .cost-plan { background: var(--surface); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 16px; }
 .cp-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
@@ -251,17 +261,15 @@ button { cursor: pointer; font-family: inherit; }
 .cp-lines { margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .cp-lines > div { display: flex; justify-content: space-between; gap: 12px; font-family: var(--font-mono); font-size: 12px; padding-bottom: 6px; border-bottom: 1px dashed var(--muted); }
 .cp-lines dt { color: var(--muted); }
-.cp-lines dd { margin: 0; font-weight: 700; }
+.cp-lines dd { margin: 0; font-weight: 700; text-align: right; }
 .cp-total { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; font-family: var(--font-mono); font-size: 12px; }
 .cp-total strong { font-family: var(--font-display); font-size: 36px; font-weight: 900; line-height: 1; letter-spacing: -.02em; }
 .cp-flag { margin: 6px 0 0; font-size: 12px; color: #B3261E; font-weight: 700; }
 .cp-profit { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 12px; background: var(--ink); color: var(--cream); font-family: var(--font-mono); font-size: 12px; }
 .cp-gain { padding: 4px 10px; background: var(--lime); color: var(--ink); font-weight: 700; }
 .cp-gain.loss { background: #FF8A80; }
-.cost-settings { border: 2px solid var(--ink); background: var(--surface); }
-.cost-settings summary { cursor: pointer; padding: 14px 16px; font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }
-.cost-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0 16px 16px; }
-.cost-fields .input-box { padding: 12px; }
+.cost-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cost-opts .input-box { padding: 12px; }
 .cost-note { margin: 0; font-size: 12px; line-height: 1.6; color: var(--muted); }
 
 /* Desktop */
@@ -272,8 +280,7 @@ button { cursor: pointer; font-family: inherit; }
   .poster-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 48px; padding: 48px; align-items: start; }
   .calc-section { grid-column: 1 / 6; grid-row: 1; }
   .discount-section { grid-column: 1 / 6; grid-row: 2; }
-  .cost-section { grid-column: 7 / 13; grid-row: 1 / 4; }
-  .viewtabs { grid-template-columns: repeat(2, 200px); justify-content: start; background: var(--cream); }
+  .cost-section { grid-column: 6 / 13; grid-row: 1 / 4; }
   .hero-stage { grid-column: 7 / 13; grid-row: 1 / 3; width: min(38vw, 440px); margin-top: 48px; justify-self: center; }
   .receipt-section { grid-column: 3 / 11; grid-row: 3; }
   .deco-ring-a, .deco-ring-b, .deco-ring-c { display: block; }
@@ -292,7 +299,7 @@ button { cursor: pointer; font-family: inherit; }
 /* Print */
 @page { margin: 16mm; }
 @media print {
-  .viewtabs, .cost-section, .topbar, .hero-stage, .calc-section, .discount-section, .deco-ring, .sticky-bar, dialog { display: none !important; }
+  .cost-section, .topbar, .hero-stage, .calc-section, .discount-section, .deco-ring, .sticky-bar, dialog { display: none !important; }
   .stage { margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; }
   html, body { background: #fff !important; color: #000 !important; padding: 0 !important; }
   .poster-grid { display: block !important; padding: 0 !important; max-width: none !important; }
@@ -310,15 +317,15 @@ button { cursor: pointer; font-family: inherit; }
 </head>
 <body>
 <div class="stage">
-<header class="topbar">
-  <div class="topbar-block topbar-brand">
-    <span class="brand-name">極致山水</span>
-    <span class="brand-sub">SHAN SHUI · QUOTE</span>
-  </div>
-  <div class="topbar-block topbar-title">
+<header class="topbar" role="tablist" aria-label="切換頁面">
+  <button type="button" role="tab" id="tab-cost" class="topbar-block topbar-brand topbar-tab" data-view="cost" aria-selected="false" aria-controls="cost-view">
+    <span class="brand-name">成本計算機</span>
+    <span class="brand-sub">COST · 進價</span>
+  </button>
+  <button type="button" role="tab" id="tab-quote" class="topbar-block topbar-title topbar-tab" data-view="quote" aria-selected="true" aria-controls="receipt-container">
     <span class="title-main">報價單</span>
-    <span class="title-sub">DIGITAL QUOTE</span>
-  </div>
+    <span class="title-sub">QUOTE</span>
+  </button>
   <div class="topbar-block topbar-print">
     <button type="button" class="topbar-btn" onclick="window.print()">列印</button>
   </div>
@@ -328,11 +335,6 @@ button { cursor: pointer; font-family: inherit; }
     </button>
   </div>
 </header>
-
-<nav class="viewtabs" role="tablist" aria-label="切換頁面">
-  <button type="button" role="tab" id="tab-quote" class="viewtab" data-view="quote" aria-selected="true" aria-controls="receipt-container">報價<small>QUOTE</small></button>
-  <button type="button" role="tab" id="tab-cost" class="viewtab" data-view="cost" aria-selected="false" aria-controls="cost-view">成本<small>COST</small></button>
-</nav>
 
 <main class="poster-grid">
   <div class="deco-ring deco-ring-a" aria-hidden="true"></div>
@@ -461,21 +463,18 @@ button { cursor: pointer; font-family: inherit; }
       </div>
     </div>
   </section>
-  <section class="cost-section" id="cost-view" aria-label="成本與毛利" role="tabpanel" aria-labelledby="tab-cost">
-    <div class="cost-head"><h2 class="cost-title">成本 · 毛利</h2><span class="cost-size" id="cost-size">—</span></div>
-    <p class="cost-empty" id="cost-empty">先在上方輸入尺寸與框條單價，這裡會自動算出三種方案的成本與毛利。</p>
+  <section class="cost-section" id="cost-view" aria-label="成本計算機" role="tabpanel" aria-labelledby="tab-cost">
+    <div class="cost-head"><h2 class="cost-title">成本計算機</h2><span class="cost-size" id="cost-size">—</span></div>
+    <p class="cost-empty" id="cost-empty">先在上方輸入尺寸，這裡會列出 PS、壓克力、背板各種規格裁這個尺寸的每件成本，並標出最省的。</p>
+    <div id="cost-groups"></div>
+    <div class="cost-opts">
+      <div class="input-box"><label class="field-label" for="cost-frame">框條進價（元／台尺）</label><input class="field-input" id="cost-frame" type="number" inputmode="decimal" min="0" step="0.01" placeholder="請填進價"></div>
+      <div class="input-box"><label class="field-label" for="cost-paper">紙張處理費（元／台尺）</label><input class="field-input" id="cost-paper" type="number" inputmode="decimal" min="0" step="0.01" placeholder="不計可留空"></div>
+      <div class="input-box" style="grid-column:1 / -1"><label class="field-label" for="cost-back">背板材質</label><select id="cost-back" class="unit-select"><option value="wood">木板</option><option value="plastic">塑膠板（仁德板）</option></select></div>
+    </div>
+    <div class="cost-head"><h2 class="cost-title">三種方案成本</h2></div>
     <ol class="cost-plans" id="cost-plans"></ol>
-    <details class="cost-settings" id="cost-settings" open>
-      <summary>進價設定</summary>
-      <div class="cost-fields">
-        <div class="input-box"><label class="field-label" for="cost-frame">框條進價（元／台尺）</label><input class="field-input" id="cost-frame" type="number" inputmode="decimal" min="0" step="0.01" placeholder="請填進價"></div>
-        <div class="input-box"><label class="field-label" for="cost-paper">紙張處理費（元／台尺）</label><input class="field-input" id="cost-paper" type="number" inputmode="decimal" min="0" step="0.01" placeholder="不計可留空"></div>
-        <div class="input-box"><label class="field-label" for="cost-wood">木板 3×6 每張</label><input class="field-input" id="cost-wood" type="number" inputmode="decimal" min="0" step="0.01"></div>
-        <div class="input-box"><label class="field-label" for="cost-ps">PS 透明板 3×6 每張</label><input class="field-input" id="cost-ps" type="number" inputmode="decimal" min="0" step="0.01"></div>
-        <div class="input-box"><label class="field-label" for="cost-acr">壓克力 3×6 每片</label><input class="field-input" id="cost-acr" type="number" inputmode="decimal" min="0" step="0.01"></div>
-      </div>
-    </details>
-    <p class="cost-note">板材成本＝每張進價 ÷ 一張 3×6 台尺可裁的件數（簡易排法，未計鋸路）。框條成本＝周長（台尺）× 進價。紙張處理費＝（長＋寬）× 單價。方案一用壓克力、方案二用 PS 板，方案三（卡紙）只算框條與背板。進價存在這台裝置的瀏覽器。</p>
+    <p class="cost-note">每件成本＝每張進價 ÷ 一張板可裁的件數（簡易排法，橫直兩種方向取多的，未計鋸路）。各品類自動挑每件最便宜的規格，淺綠底即最省。框條成本＝周長（台尺）× 進價；紙張處理費＝（長＋寬）× 單價。方案一用壓克力、方案二用 PS 板、方案三（卡紙）只算框條與背板。進價為你原本成本計算機的歷史價，可直接改，存在這台裝置的瀏覽器。</p>
   </section>
 </main>
 </div>
@@ -717,89 +716,136 @@ button { cursor: pointer; font-family: inherit; }
 }
 </script>
 <script>
-// 成本頁：只讀取報價頁的輸入與結果，不改動報價計算。
+// 成本計算機頁：只讀取報價頁的輸入與結果，不改動報價計算。
 (() => {
   const $ = id => document.getElementById(id);
-  const KEY = 'g_cost_v1';
-  const DEF = { frame: '', paper: '', wood: '250', ps: '340', acr: '546' };
-  const IDS = { frame: 'cost-frame', paper: 'cost-paper', wood: 'cost-wood', ps: 'cost-ps', acr: 'cost-acr' };
-  let cfg = { ...DEF };
-  try { Object.assign(cfg, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  const KEY = 'g_cost_v2';
+  // 進價沿用原「算料工作台」的歷史價（元／整張）；size 單位為台尺。
+  const CATALOG = [
+    { id: 'wood36', grp: 'wood', name: '木板 3×6', size: [3, 6], price: 250 },
+    { id: 'wood46', grp: 'wood', name: '木板 4×6', size: [4, 6], price: 320 },
+    { id: 'pl36', grp: 'plastic', name: '仁德板 1.8mm 3×6', size: [3, 6], price: 529 },
+    { id: 'pl46', grp: 'plastic', name: '仁德板 1.8mm 4×6', size: [4, 6], price: 791.2 },
+    { id: 'pl48', grp: 'plastic', name: '仁德板 1.8mm 4×8', size: [4, 8], price: 1044.2 },
+    { id: 'ps36', grp: 'ps', name: 'PS 透明 1.5mm 3×6', size: [3, 6], price: 340 },
+    { id: 'ps46', grp: 'ps', name: 'PS 透明 1.5mm 4×6', size: [4, 6], price: 448 },
+    { id: 'acr36', grp: 'acr', name: '壓克力 3×6', size: [3, 6], price: 546 },
+    { id: 'acr46', grp: 'acr', name: '壓克力 4×6', size: [4, 6], price: 817 },
+    { id: 'acr48', grp: 'acr', name: '壓克力 4×8', size: [4, 8], price: null }
+  ];
+  const GROUPS = [['ps', 'PS 透明板'], ['acr', '壓克力'], ['wood', '背板 · 木板'], ['plastic', '背板 · 塑膠板']];
+  let st = { prices: {}, frame: '', paper: '', back: 'wood' };
+  try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  st.prices = st.prices || {};
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
   const num = v => { const s = String(v ?? '').trim(); if (!s) return null; const n = Number(s); return Number.isFinite(n) && n >= 0 ? n : null; };
   const money = n => new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(n));
-  const SHEET = [3, 6];
-  const fit = (a, b) => Math.floor(SHEET[0] / a + 1e-9) * Math.floor(SHEET[1] / b + 1e-9);
-  const perSheet = (a, b) => Math.max(fit(a, b), fit(b, a));
-  const plans = [
-    { key: 'a', title: '壓克力裝裱', price: 'price-a', front: { label: '壓克力', cfg: 'acr' } },
-    { key: 'b', title: 'PS 塑膠板', price: 'price-b', front: { label: 'PS 透明板', cfg: 'ps' } },
-    { key: 'c', title: '藝術卡紙', price: 'price-c', front: null }
-  ];
+  const priceOf = it => (it.id in st.prices) ? num(st.prices[it.id]) : it.price;
+  const fit = (S, a, b) => Math.floor(S[0] / a + 1e-9) * Math.floor(S[1] / b + 1e-9);
+  const perSheet = (S, a, b) => Math.max(fit(S, a, b), fit(S, b, a));
+  let focusId = null;
+
+  function dims() {
+    const d = $('size-unit').value === 'cm' ? 30.3 : 1;
+    return { l: (parseFloat($('length').value) || 0) / d, w: (parseFloat($('width').value) || 0) / d };
+  }
+  function compute() {
+    const { l, w } = dims();
+    const rows = CATALOG.map(it => {
+      const n = perSheet(it.size, l, w), p = priceOf(it);
+      const area = it.size[0] * it.size[1];
+      return { it, n, p, cost: (p !== null && n > 0) ? p / n : null, util: n > 0 ? n * l * w / area * 100 : 0 };
+    });
+    const best = {};
+    GROUPS.forEach(([g]) => {
+      const c = rows.filter(r => r.it.grp === g && r.cost !== null);
+      if (c.length) best[g] = c.reduce((a, b) => (b.cost < a.cost || (b.cost === a.cost && b.util > a.util)) ? b : a);
+    });
+    return { l, w, rows, best };
+  }
+
+  function renderGroups(d) {
+    $('cost-groups').innerHTML = GROUPS.map(([g, label]) => `<div class="cost-group" style="margin-bottom:16px"><h3>${label}</h3>${
+      d.rows.filter(r => r.it.grp === g).map(r => {
+        const isBest = d.best[g] === r;
+        const meta = r.n === 0 ? '尺寸超出此板，裁不下' : `每張可裁 ${r.n} 件 · 利用率 ${r.util.toFixed(0)}%`;
+        return `<div class="cost-row${isBest ? ' best' : ''}"><span class="cr-name">${r.it.name}</span>
+          <input class="cr-price" data-id="${r.it.id}" type="number" inputmode="decimal" min="0" step="0.01" placeholder="進價" aria-label="${r.it.name} 每張進價" value="${r.p === null ? '' : r.p}">
+          <span class="cr-meta">${meta}</span>
+          <span class="cr-cost">每件成本 <strong>${r.cost === null ? '—' : '$' + money(r.cost)}</strong>${isBest ? '<span class="cr-badge">最省</span>' : ''}</span></div>`;
+      }).join('')}</div>`).join('');
+  }
+
   const line = (name, val) => `<div><dt>${name}</dt><dd>${val === null ? '—' : '$' + money(val)}</dd></div>`;
-
-  function render() {
-    const isCm = $('size-unit').value === 'cm';
-    const d = isCm ? 30.3 : 1;
-    const l = (parseFloat($('length').value) || 0) / d;
-    const w = (parseFloat($('width').value) || 0) / d;
-    const has = l > 0 && w > 0;
-    $('cost-empty').hidden = has;
-    $('cost-plans').hidden = !has;
-    $('cost-size').textContent = has ? `${$('length').value} × ${$('width').value} ${isCm ? '公分' : '台尺'}` : '—';
-    if (!has) { $('cost-plans').innerHTML = ''; return; }
-
-    const per = perSheet(l, w);
-    const frameRate = num(cfg.frame), paperRate = num(cfg.paper);
-    const frameCost = frameRate === null ? null : (l + w) * 2 * frameRate;
-    const paperCost = paperRate === null ? null : (l + w) * paperRate;
-    const sheetCost = key => { const p = num(cfg[key]); return p === null || per === 0 ? null : p / per; };
-
+  function renderPlans(d) {
+    const frameRate = num(st.frame), paperRate = num(st.paper);
+    const frameCost = frameRate === null ? null : (d.l + d.w) * 2 * frameRate;
+    const paperCost = paperRate === null ? null : (d.l + d.w) * paperRate;
+    const back = d.best[st.back] || null;
+    const plans = [
+      { title: '壓克力裝裱', price: 'price-a', front: d.best.acr, fl: '壓克力' },
+      { title: 'PS 塑膠板', price: 'price-b', front: d.best.ps, fl: 'PS 透明板' },
+      { title: '藝術卡紙', price: 'price-c', front: null, fl: '' }
+    ];
     $('cost-plans').innerHTML = plans.map((p, i) => {
-      const back = sheetCost('wood');
-      const front = p.front ? sheetCost(p.front.cfg) : 0;
-      const parts = [frameCost, back, front, paperCost];
+      const parts = [frameCost, back ? back.cost : null, p.fl ? (p.front ? p.front.cost : null) : 0, paperCost];
       const total = parts.reduce((s, v) => s + (v || 0), 0);
-      const missing = [];
-      if (frameCost === null) missing.push('框條進價');
-      if (per === 0) missing.push('尺寸超出 3×6 板，板材未計');
-      else {
-        if (back === null) missing.push('木板進價');
-        if (p.front && front === null) missing.push(p.front.label + '進價');
-      }
-      const priceEl = $(p.price);
-      const rev = priceEl.classList.contains('filled') ? Number(priceEl.textContent.replace(/,/g, '')) : null;
+      const miss = [];
+      if (frameCost === null) miss.push('框條進價');
+      if (!back) miss.push('背板（無可用規格或未填進價）');
+      if (p.fl && !p.front) miss.push(p.fl + '（無可用規格或未填進價）');
+      const pe = $(p.price);
+      const rev = pe.classList.contains('filled') ? Number(pe.textContent.replace(/,/g, '')) : null;
       const profit = rev === null ? null : rev - total;
-      const pct = rev ? profit / rev * 100 : null;
-      return `<li class="cost-plan">
-        <div class="cp-head"><span class="cp-idx">0${i + 1}</span><span class="cp-title">${p.title}</span></div>
-        <dl class="cp-lines">${line('框條', frameCost)}${line('背板 木板', back)}${p.front ? line(p.front.label, front) : ''}${paperRate === null ? '' : line('紙張處理', paperCost)}</dl>
-        <div class="cp-total"><span>${missing.length ? '已填部分成本' : '成本'}</span><strong>$${money(total)}</strong></div>
-        ${missing.length ? `<p class="cp-flag">未計入：${missing.join('、')}</p>` : ''}
-        <div class="cp-profit"><span>報價 ${rev === null ? '—' : '$' + money(rev)}</span>${profit === null ? '' : `<span class="cp-gain${profit < 0 ? ' loss' : ''}">毛利 ${profit < 0 ? '-' : ''}$${money(Math.abs(profit))} · ${pct.toFixed(0)}%</span>`}</div>
-      </li>`;
+      return `<li class="cost-plan"><div class="cp-head"><span class="cp-idx">0${i + 1}</span><span class="cp-title">${p.title}</span></div>
+        <dl class="cp-lines">${line('框條', frameCost)}${line('背板 ' + (back ? (st.back === 'wood' ? '木板 ' : '塑膠板 ') + back.it.size.join('×') : ''), back ? back.cost : null)}${p.fl ? line(p.fl + (p.front ? ' ' + p.front.it.size.join('×') : ''), p.front ? p.front.cost : null) : ''}${paperRate === null ? '' : line('紙張處理', paperCost)}</dl>
+        <div class="cp-total"><span>${miss.length ? '已填部分成本' : '成本'}</span><strong>$${money(total)}</strong></div>
+        ${miss.length ? `<p class="cp-flag">未計入：${miss.join('、')}</p>` : ''}
+        <div class="cp-profit"><span>報價 ${rev === null ? '—' : '$' + money(rev)}</span>${profit === null ? '' : `<span class="cp-gain${profit < 0 ? ' loss' : ''}">毛利 ${profit < 0 ? '-' : ''}$${money(Math.abs(profit))}${rev ? ' · ' + Math.round(profit / rev * 100) + '%' : ''}</span>`}</div></li>`;
     }).join('');
   }
 
-  function setView(v) {
-    const cost = v === 'cost';
-    document.body.classList.toggle('view-cost', cost);
-    document.querySelectorAll('.viewtab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
-    try { history.replaceState(null, '', cost ? '#cost' : location.pathname + location.search); } catch (e) {}
-    if (cost) render();
-    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  function render() {
+    if (!document.body.classList.contains('view-cost')) return;
+    const d = compute(), has = d.l > 0 && d.w > 0;
+    $('cost-empty').hidden = has;
+    $('cost-groups').hidden = !has; $('cost-plans').hidden = !has;
+    $('cost-size').textContent = has ? `${$('length').value} × ${$('width').value} ${$('size-unit').value === 'cm' ? '公分' : '台尺'}` : '—';
+    if (!has) return;
+    // 正在輸入進價時不重畫那一欄，避免失去焦點
+    const active = document.activeElement && document.activeElement.classList.contains('cr-price') ? document.activeElement : null;
+    if (active) {
+      const keepId = active.dataset.id, pos = active.selectionStart;
+      renderGroups(d);
+      const again = document.querySelector(`.cr-price[data-id="${keepId}"]`);
+      if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+    } else renderGroups(d);
+    renderPlans(d);
   }
 
-  Object.entries(IDS).forEach(([k, id]) => {
-    $(id).value = cfg[k];
-    $(id).addEventListener('input', () => { cfg[k] = $(id).value; try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} render(); });
+  function setView(v, scroll = true) {
+    const cost = v === 'cost';
+    document.body.classList.toggle('view-cost', cost);
+    document.querySelectorAll('.topbar-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+    try { history.replaceState(null, '', cost ? '#cost' : location.pathname + location.search); } catch (e) {}
+    render();
+    if (scroll) window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }
+
+  $('cost-frame').value = st.frame; $('cost-paper').value = st.paper; $('cost-back').value = st.back;
+  $('cost-frame').addEventListener('input', e => { st.frame = e.target.value; save(); render(); });
+  $('cost-paper').addEventListener('input', e => { st.paper = e.target.value; save(); render(); });
+  $('cost-back').addEventListener('change', e => { st.back = e.target.value; save(); render(); });
+  $('cost-groups').addEventListener('input', e => {
+    const t = e.target; if (!t.classList.contains('cr-price')) return;
+    st.prices[t.dataset.id] = t.value; save(); render();
   });
-  document.querySelectorAll('.viewtab').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+  document.querySelectorAll('.topbar-tab').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
   document.addEventListener('input', () => setTimeout(render, 0));
   document.addEventListener('change', () => setTimeout(render, 0));
   const mo = new MutationObserver(render);
   ['price-a', 'price-b', 'price-c'].forEach(id => mo.observe($(id), { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] }));
-  render();
-  if (location.hash === '#cost') setView('cost');
+  if (location.hash === '#cost') setView('cost', false);
 })();
 </script>
 </body>
