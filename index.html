@@ -468,13 +468,13 @@ button { cursor: pointer; font-family: inherit; }
     <p class="cost-empty" id="cost-empty">先在上方輸入尺寸，這裡會列出 PS、壓克力、背板各種規格裁這個尺寸的每件成本，並標出最省的。</p>
     <div id="cost-groups"></div>
     <div class="cost-opts">
-      <div class="input-box"><label class="field-label" for="cost-frame">框條進價（元／台尺）</label><input class="field-input" id="cost-frame" type="number" inputmode="decimal" min="0" step="0.01" placeholder="請填進價"></div>
-      <div class="input-box"><label class="field-label" for="cost-paper">紙張處理費（元／台尺）</label><input class="field-input" id="cost-paper" type="number" inputmode="decimal" min="0" step="0.01" placeholder="不計可留空"></div>
+      <div class="input-box"><label class="field-label" for="cost-frame">框條進價（元／台尺）</label><input class="field-input" id="cost-frame" type="number" inputmode="decimal" min="0" step="0.01" placeholder="留空＝單價÷4"></div>
+      <div class="input-box"><label class="field-label" for="cost-card">卡紙成本</label><input class="field-input" id="cost-card" type="number" inputmode="decimal" min="0" step="0.01" placeholder="不計可留空"><select id="cost-card-unit" class="unit-select" aria-label="卡紙成本單位" style="margin-top:8px"><option value="area">元／才（面積）</option><option value="perim">元／台尺（長＋寬）</option><option value="piece">元／件（固定）</option></select></div>
       <div class="input-box" style="grid-column:1 / -1"><label class="field-label" for="cost-back">背板材質</label><select id="cost-back" class="unit-select"><option value="wood">木板</option><option value="plastic">塑膠板（仁德板）</option></select></div>
     </div>
     <div class="cost-head"><h2 class="cost-title">三種方案成本</h2></div>
     <ol class="cost-plans" id="cost-plans"></ol>
-    <p class="cost-note">每件成本＝每張進價 ÷ 一張板可裁的件數（簡易排法，橫直兩種方向取多的，未計鋸路）。各品類自動挑每件最便宜的規格，淺綠底即最省。框條成本＝周長（台尺）× 進價；紙張處理費＝（長＋寬）× 單價。方案一用壓克力、方案二用 PS 板、方案三（卡紙）只算框條與背板。進價為你原本成本計算機的歷史價，可直接改，存在這台裝置的瀏覽器。</p>
+    <p class="cost-note">每件成本＝每張進價 ÷ 一張板可裁的件數（簡易排法，橫直兩種方向取多的，未計鋸路）。各品類自動挑每件最便宜的規格，淺綠底即最省。框條成本＝周長（台尺）× 進價，進價留空時自動用報價單價 ÷ 4。方案三另加卡紙成本，單位可選（元／才、元／台尺、元／件）。進價為你原本成本計算機的歷史價，可直接改，存在這台裝置的瀏覽器。</p>
   </section>
 </main>
 </div>
@@ -734,7 +734,7 @@ button { cursor: pointer; font-family: inherit; }
     { id: 'acr48', grp: 'acr', name: '壓克力 4×8', size: [4, 8], price: null }
   ];
   const GROUPS = [['ps', 'PS 透明板'], ['acr', '壓克力'], ['wood', '背板 · 木板'], ['plastic', '背板 · 塑膠板']];
-  let st = { prices: {}, frame: '', paper: '', back: 'wood' };
+  let st = { prices: {}, frame: '', card: '100', cardUnit: 'area', back: 'wood' };
   try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   st.prices = st.prices || {};
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
@@ -778,27 +778,32 @@ button { cursor: pointer; font-family: inherit; }
 
   const line = (name, val) => `<div><dt>${name}</dt><dd>${val === null ? '—' : '$' + money(val)}</dd></div>`;
   function renderPlans(d) {
-    const frameRate = num(st.frame), paperRate = num(st.paper);
+    const sell = parseFloat($('framePrice').value) || 0;
+    const own = num(st.frame);
+    const frameRate = own !== null ? own : (sell > 0 ? sell / 4 : null);
+    const frameAuto = own === null && sell > 0;
     const frameCost = frameRate === null ? null : (d.l + d.w) * 2 * frameRate;
-    const paperCost = paperRate === null ? null : (d.l + d.w) * paperRate;
+    const cardRate = num(st.card);
+    const cardCost = cardRate === null ? null : st.cardUnit === 'piece' ? cardRate : st.cardUnit === 'perim' ? (d.l + d.w) * cardRate : d.l * d.w * cardRate;
     const back = d.best[st.back] || null;
     const plans = [
       { title: '壓克力裝裱', price: 'price-a', front: d.best.acr, fl: '壓克力' },
       { title: 'PS 塑膠板', price: 'price-b', front: d.best.ps, fl: 'PS 透明板' },
-      { title: '藝術卡紙', price: 'price-c', front: null, fl: '' }
+      { title: '藝術卡紙', price: 'price-c', front: null, fl: '', card: true }
     ];
     $('cost-plans').innerHTML = plans.map((p, i) => {
-      const parts = [frameCost, back ? back.cost : null, p.fl ? (p.front ? p.front.cost : null) : 0, paperCost];
+      const parts = [frameCost, back ? back.cost : null, p.fl ? (p.front ? p.front.cost : null) : 0, p.card ? cardCost : 0];
       const total = parts.reduce((s, v) => s + (v || 0), 0);
       const miss = [];
-      if (frameCost === null) miss.push('框條進價');
+      if (frameCost === null) miss.push('框條進價（請先輸入框條單價）');
+      if (p.card && cardCost === null) miss.push('卡紙成本');
       if (!back) miss.push('背板（無可用規格或未填進價）');
       if (p.fl && !p.front) miss.push(p.fl + '（無可用規格或未填進價）');
       const pe = $(p.price);
       const rev = pe.classList.contains('filled') ? Number(pe.textContent.replace(/,/g, '')) : null;
       const profit = rev === null ? null : rev - total;
       return `<li class="cost-plan"><div class="cp-head"><span class="cp-idx">0${i + 1}</span><span class="cp-title">${p.title}</span></div>
-        <dl class="cp-lines">${line('框條', frameCost)}${line('背板 ' + (back ? (st.back === 'wood' ? '木板 ' : '塑膠板 ') + back.it.size.join('×') : ''), back ? back.cost : null)}${p.fl ? line(p.fl + (p.front ? ' ' + p.front.it.size.join('×') : ''), p.front ? p.front.cost : null) : ''}${paperRate === null ? '' : line('紙張處理', paperCost)}</dl>
+        <dl class="cp-lines">${line(frameAuto ? '框條（單價÷4）' : '框條', frameCost)}${line('背板 ' + (back ? (st.back === 'wood' ? '木板 ' : '塑膠板 ') + back.it.size.join('×') : ''), back ? back.cost : null)}${p.fl ? line(p.fl + (p.front ? ' ' + p.front.it.size.join('×') : ''), p.front ? p.front.cost : null) : ''}${p.card ? line('卡紙', cardCost) : ''}</dl>
         <div class="cp-total"><span>${miss.length ? '已填部分成本' : '成本'}</span><strong>$${money(total)}</strong></div>
         ${miss.length ? `<p class="cp-flag">未計入：${miss.join('、')}</p>` : ''}
         <div class="cp-profit"><span>報價 ${rev === null ? '—' : '$' + money(rev)}</span>${profit === null ? '' : `<span class="cp-gain${profit < 0 ? ' loss' : ''}">毛利 ${profit < 0 ? '-' : ''}$${money(Math.abs(profit))}${rev ? ' · ' + Math.round(profit / rev * 100) + '%' : ''}</span>`}</div></li>`;
@@ -832,9 +837,10 @@ button { cursor: pointer; font-family: inherit; }
     if (scroll) window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
 
-  $('cost-frame').value = st.frame; $('cost-paper').value = st.paper; $('cost-back').value = st.back;
+  $('cost-frame').value = st.frame; $('cost-card').value = st.card; $('cost-card-unit').value = st.cardUnit; $('cost-back').value = st.back;
   $('cost-frame').addEventListener('input', e => { st.frame = e.target.value; save(); render(); });
-  $('cost-paper').addEventListener('input', e => { st.paper = e.target.value; save(); render(); });
+  $('cost-card').addEventListener('input', e => { st.card = e.target.value; save(); render(); });
+  $('cost-card-unit').addEventListener('change', e => { st.cardUnit = e.target.value; save(); render(); });
   $('cost-back').addEventListener('change', e => { st.back = e.target.value; save(); render(); });
   $('cost-groups').addEventListener('input', e => {
     const t = e.target; if (!t.classList.contains('cr-price')) return;
