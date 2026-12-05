@@ -2,540 +2,1264 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
     <title>極致山水 · 數位報價系統</title>
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Serif+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-
     <style>
-        :root {
-            --bg: #FAFAF9;
-            --ticket-bg: #FFFFFF;
-            --ink: #1c1917;
-            --placeholder: #d6d3d1;
-            --line: #e7e5e4;
-            --accent: rgba(204, 120, 92, 1);
-            --accent-light: rgba(204, 120, 92, 0.15);
-            --accent-glow: rgba(204, 120, 92, 0.2);
-            --glass-bg: rgba(255, 255, 255, 0.7);
-            --glass-border: rgba(255, 255, 255, 0.5);
-            --shadow-glass: 0 8px 32px rgba(68, 64, 60, 0.12);
-            --shadow-xl: 0 20px 40px rgba(28, 25, 23, 0.08), 0 8px 16px rgba(28, 25, 23, 0.04);
-        }
+:root {
+  --bg: #F5F5F7;
+  --surface: #FFFFFF;
+  --surface-subtle: #F2F2F5;
+  --surface-hover: #E8E8ED;
+  --text-primary: #1D1D1F;
+  --text-secondary: #626269;
+  --text-tertiary: #74747B;
+  --border: #D2D2D7;
+  --accent: #A54F38;
+  --accent-soft: rgba(165, 79, 56, 0.1);
+  --btn-primary-bg: #1D1D1F;
+  --btn-primary-text: #FFFFFF;
+  --btn-primary-hover: #333336;
+  --shadow-receipt: 0 8px 32px rgba(0, 0, 0, 0.04);
+  --backdrop-bg: rgba(0, 0, 0, 0.36);
+  --thumb-bg: #FFFFFF;
+  --thumb-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5L6 8L9.5 4.5' stroke='%231D1D1F' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
-        body {
-            background-color: var(--bg);
-            color: var(--ink);
-            font-family: 'Inter', sans-serif;
-            -webkit-font-smoothing: antialiased;
-            overflow-x: hidden;
-            padding-bottom: 80px;
-            opacity: 0;
-            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-        }
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
 
-        @media (min-width: 1024px) {
-            body { padding-bottom: 0; }
-        }
+  --fs-xs: 12px;
+  --fs-sm: 14px;
+  --fs-md: 17px;
+  --fs-lg: 24px;
+  --fs-xl: 40px;
 
-        .font-serif-num {
-            font-family: 'Noto Serif TC', serif;
-            letter-spacing: 0.02em;
-        }
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
 
-        /* --- Glass Morphism Components (inspired by ccseva) --- */
+  --radius-sm: 12px;
+  --radius-lg: 20px;
 
-        .glass-panel {
-            background: var(--glass-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--glass-border);
-            box-shadow: var(--shadow-glass);
-        }
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
-        .input-group {
-            margin-bottom: 2.5rem;
-            position: relative;
-        }
-        @media (min-width: 1024px) {
-            .input-group { margin-bottom: 3rem; }
-        }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111113;
+    --surface: #1C1C1E;
+    --surface-subtle: #141416;
+    --surface-hover: #2C2C2E;
+    --text-primary: #F5F5F7;
+    --text-secondary: #B0B0B8;
+    --text-tertiary: #9898A0;
+    --border: #3A3A3C;
+    --accent: #EDA38D;
+    --accent-soft: rgba(237, 163, 141, 0.14);
+    --btn-primary-bg: #F5F5F7;
+    --btn-primary-text: #1D1D1F;
+    --btn-primary-hover: #E2E2E6;
+    --backdrop-bg: rgba(0, 0, 0, 0.6);
+    --thumb-bg: #F5F5F7;
+    --thumb-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5L6 8L9.5 4.5' stroke='%23F5F5F7' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+}
 
-        .raw-input {
-            width: 100%;
-            background: transparent;
-            border: none;
-            border-bottom: 1.5px solid var(--line);
-            font-family: 'Noto Serif TC', serif;
-            font-size: 2rem;
-            font-weight: 500;
-            color: var(--ink);
-            padding: 0.5rem 0;
-            border-radius: 0;
-            transition: border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-                        box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        @media (min-width: 1024px) {
-            .raw-input { font-size: 2.5rem; }
-        }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
-        .raw-input:focus {
-            outline: none;
-            border-bottom-color: var(--accent);
-            box-shadow: 0 2px 0 0 var(--accent-glow);
-        }
+html {
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
 
-        .raw-input::placeholder {
-            color: var(--placeholder);
-            font-weight: 300;
-        }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
 
-        .label-tiny {
-            font-size: 0.7rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            color: #a8a29e;
-            margin-bottom: 0.5rem;
-            display: block;
-            font-family: 'Inter', sans-serif;
-            text-transform: uppercase;
-        }
+button,
+input,
+select {
+  font-family: inherit;
+  color: inherit;
+}
 
-        .quick-price-box {
-            background: linear-gradient(135deg, #1c1917 0%, #292524 100%);
-            color: #fff;
-            padding: 1.25rem 1.5rem;
-            border-radius: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 10px 30px rgba(28, 25, 23, 0.2), 0 0 0 1px rgba(255,255,255,0.05) inset;
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s;
-            margin-bottom: 2.5rem;
-            border-left: 3px solid var(--accent);
-            position: relative;
-            overflow: hidden;
-        }
-        .quick-price-box::before {
-            content: '';
-            position: absolute;
-            top: 0; right: 0;
-            width: 120px; height: 120px;
-            background: radial-gradient(circle, var(--accent-light) 0%, transparent 70%);
-            opacity: 0.4;
-            pointer-events: none;
-        }
-        .quick-price-box:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 15px 40px rgba(28, 25, 23, 0.25), 0 0 20px var(--accent-glow);
-        }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 
-        .ticket {
-            background: var(--ticket-bg);
-            box-shadow: var(--shadow-xl);
-            padding: 2rem;
-            position: relative;
-            min-height: auto;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            border-radius: 16px;
-            border: 1px solid rgba(0,0,0,0.04);
-        }
-        @media (min-width: 1024px) {
-            .ticket {
-                padding: 3.5rem;
-                min-height: 640px;
-            }
-        }
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
 
-        .data-value {
-            font-family: 'Noto Serif TC', serif;
-            transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .data-value.empty {
-            color: var(--placeholder);
-            font-weight: 300;
-        }
-        .data-value.filled {
-            color: var(--ink);
-            font-weight: 700;
-        }
+input[type="number"] {
+  -moz-appearance: textfield;
+}
 
-        .price-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            padding: 1.25rem 0;
-            border-bottom: 1px solid var(--line);
-            transition: background-color 0.2s;
-        }
-        .price-row:last-child { border-bottom: none; }
-        .price-row:hover {
-            background-color: rgba(204, 120, 92, 0.03);
-            border-radius: 8px;
-            padding-left: 0.5rem;
-            padding-right: 0.5rem;
-            margin-left: -0.5rem;
-            margin-right: -0.5rem;
-        }
+.app-shell {
+  width: 100%;
+  margin: 0 auto;
+  padding: var(--sp-6) 20px var(--sp-8);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-8);
+}
 
-        .sticky-footer {
-            position: fixed;
-            bottom: 0; left: 0; right: 0;
-            background: rgba(250, 250, 249, 0.9);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-top: 1px solid var(--line);
-            padding: 1rem 1.5rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 100;
-            box-shadow: 0 -4px 20px rgba(0,0,0,0.04);
-            transform: translateY(100%);
-            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .sticky-footer.visible {
-            transform: translateY(0);
-        }
-        @media (min-width: 1024px) {
-            .sticky-footer { display: none; }
-        }
+/* Input Panel */
+.input-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
 
-        dialog {
-            border: none;
-            padding: 0;
-            box-shadow: var(--shadow-xl);
-            border-radius: 16px;
-            width: 90%;
-            max-width: 400px;
-            overflow: hidden;
-        }
-        dialog::backdrop {
-            background: rgba(250, 250, 249, 0.85);
-            backdrop-filter: blur(4px);
-        }
+.brand-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
 
-        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
 
-        /* Accent range slider */
-        input[type="range"] {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 100%;
-            height: 2px;
-            background: var(--line);
-            outline: none;
-            border-radius: 2px;
-        }
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: var(--accent);
-            cursor: pointer;
-            box-shadow: 0 2px 8px var(--accent-glow);
-            transition: transform 0.15s;
-        }
-        input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.2);
-        }
-        input[type="range"]::-moz-range-thumb {
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: var(--accent);
-            cursor: pointer;
-            border: none;
-            box-shadow: 0 2px 8px var(--accent-glow);
-        }
+.brand-dot {
+  width: var(--sp-2);
+  height: var(--sp-2);
+  border-radius: 50%;
+  background-color: var(--accent);
+  flex-shrink: 0;
+}
 
-        /* Subtle dot pattern background */
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background-image: radial-gradient(circle, #d6d3d1 0.5px, transparent 0.5px);
-            background-size: 24px 24px;
-            opacity: 0.3;
-            pointer-events: none;
-            z-index: -1;
-        }
+.brand-edition {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+}
 
-        /* Button styles */
-        .btn-primary {
-            background: linear-gradient(135deg, #1c1917 0%, #292524 100%);
-            color: white;
-            border: none;
-            padding: 1rem 2rem;
-            font-size: 0.8rem;
-            font-weight: 700;
-            letter-spacing: 0.12em;
-            cursor: pointer;
-            border-radius: 10px;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 4px 12px rgba(28, 25, 23, 0.15);
-        }
-        .btn-primary:hover {
-            box-shadow: 0 8px 24px rgba(28, 25, 23, 0.2);
-            transform: translateY(-1px);
-        }
-        .btn-primary:active {
-            transform: scale(0.98);
-        }
+.brand-title {
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
 
-        .btn-icon {
-            border: 1px solid var(--line);
-            padding: 1rem 1.25rem;
-            cursor: pointer;
-            border-radius: 10px;
-            background: var(--glass-bg);
-            backdrop-filter: blur(10px);
-            transition: all 0.3s;
-            color: #a8a29e;
-        }
-        .btn-icon:hover {
-            border-color: var(--accent);
-            color: var(--accent);
-            box-shadow: 0 0 12px var(--accent-glow);
-        }
+.brand-subtitle {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
 
-        /* Info badge on receipt */
-        .info-dimensions {
-            background: linear-gradient(135deg, rgba(250, 250, 249, 1) 0%, rgba(245, 245, 244, 1) 100%);
-            border: 1px solid var(--line);
-            border-radius: 12px;
-        }
+/* Cards */
+.input-card,
+.frame-price-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-6);
+}
 
-        /* Price number animation */
-        @keyframes priceUpdate {
-            0% { opacity: 0.5; transform: translateY(2px); }
-            100% { opacity: 1; transform: translateY(0); }
-        }
-        .price-animate {
-            animation: priceUpdate 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
+.input-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.section-title {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.unit-select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 44px;
+  padding: 0 36px 0 var(--sp-4);
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background-color: var(--surface-subtle);
+  background-image: var(--select-arrow);
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px 12px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out;
+}
+
+.unit-select:hover {
+  background-color: var(--surface-hover);
+}
+
+.field-hint {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+
+.dimension-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.field-label {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.field-input {
+  width: 100%;
+  height: 52px;
+  padding: 0 var(--sp-4);
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.field-input::placeholder {
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+
+.field-input:hover {
+  border-color: var(--text-tertiary);
+}
+
+.field-input:focus {
+  background-color: var(--surface);
+  border-color: var(--accent);
+}
+
+.area-summary {
+  margin: var(--sp-1) 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.area-summary output {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Frame Price Card */
+.frame-price-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  overflow: hidden;
+}
+
+.frame-price-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: var(--sp-4);
+  bottom: var(--sp-4);
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background-color: var(--accent);
+}
+
+.frame-price-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding-left: var(--sp-2);
+}
+
+.frame-price-title {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.frame-price-subtitle {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.frame-price-amount {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-1);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.currency-symbol {
+  font-size: var(--fs-lg);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+#quick-price-display {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Discount Slider */
+.discount-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.discount-value {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.discount-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.discount-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background-color: var(--border);
+}
+
+.discount-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background-color: var(--thumb-bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--thumb-shadow);
+  transition: transform 150ms ease-out;
+}
+
+.discount-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.06);
+}
+
+.discount-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background-color: var(--border);
+}
+
+.discount-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--thumb-bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--thumb-shadow);
+  transition: transform 150ms ease-out;
+}
+
+.discount-slider::-moz-range-thumb:hover {
+  transform: scale(1.06);
+}
+
+/* Action Bar & Buttons */
+.action-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+
+.btn-primary {
+  flex: 1;
+  min-height: 44px;
+  height: 52px;
+  padding: 0 var(--sp-6);
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 150ms ease-out, transform 150ms ease-out;
+}
+
+.btn-primary:hover {
+  background-color: var(--btn-primary-hover);
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-icon {
+  width: 52px;
+  height: 52px;
+  min-width: 44px;
+  min-height: 44px;
+  flex-shrink: 0;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background-color: var(--surface-subtle);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 150ms ease-out, transform 150ms ease-out;
+}
+
+.btn-icon:hover {
+  background-color: var(--surface-hover);
+}
+
+.btn-icon:active {
+  transform: scale(0.98);
+}
+
+.icon-gear {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.btn-secondary {
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.btn-secondary:hover {
+  background-color: var(--surface-subtle);
+  color: var(--text-primary);
+}
+
+/* Receipt Panel */
+.receipt-panel {
+  min-width: 0;
+}
+
+.receipt-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-receipt);
+  padding: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+.receipt-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding-bottom: var(--sp-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.receipt-brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.receipt-title {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.receipt-subtitle {
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+}
+
+.receipt-date {
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.receipt-specs {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--sp-4);
+  gap: var(--sp-3);
+}
+
+.spec-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.spec-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spec-label-zh {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.spec-label-en {
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}
+
+.spec-value {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  text-align: right;
+}
+
+.plan-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.plan-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-4) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.plan-item:first-child {
+  padding-top: 0;
+}
+
+.plan-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.plan-info {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.plan-index {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.plan-names {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.plan-name-zh {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.plan-name-en {
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+
+.plan-pricing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.plan-old-price {
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-old-price:empty {
+  display: none;
+}
+
+.plan-price {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.data-value.empty {
+  color: var(--text-tertiary);
+  font-weight: 400;
+}
+
+.data-value.filled {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.receipt-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-xs);
+  color: var(--text-tertiary);
+}
+
+.receipt-ticket {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Price Animation */
+@keyframes pricePulse {
+  0% {
+    opacity: 0.45;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.price-animate {
+  animation: pricePulse 200ms var(--ease-out);
+}
+
+/* Mobile Sticky Bar */
+.sticky-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 20px calc(var(--sp-3) + env(safe-area-inset-bottom));
+  background-color: var(--surface);
+  border-top: 1px solid var(--border);
+  transform: translateY(100%);
+  pointer-events: none;
+  visibility: hidden;
+  transition: transform 200ms ease-out, visibility 0s linear 200ms;
+}
+
+.sticky-bar.visible {
+  transform: translateY(0);
+  pointer-events: auto;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.sticky-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sticky-label {
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+
+.sticky-amount {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.sticky-action {
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, transform 150ms ease-out;
+}
+
+.sticky-action:hover {
+  background-color: var(--btn-primary-hover);
+}
+
+.sticky-action:active {
+  transform: scale(0.98);
+}
+
+/* Settings Dialog */
+.settings-dialog {
+  width: min(400px, 90vw);
+  max-width: none;
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  color: var(--text-primary);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.2);
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity 200ms ease-out, transform 200ms ease-out, display 200ms allow-discrete, overlay 200ms allow-discrete;
+}
+
+.settings-dialog::backdrop {
+  background-color: var(--backdrop-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 1;
+  transition: opacity 200ms ease-out, display 200ms allow-discrete, overlay 200ms allow-discrete;
+}
+
+@starting-style {
+  .settings-dialog[open] {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  .settings-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.dialog-surface {
+  padding: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+.dialog-title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.dialog-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+}
+
+.dialog-actions .btn-primary {
+  flex: 0 1 auto;
+}
+
+@media (max-width: 599px) {
+  .settings-dialog {
+    width: 100%;
+    margin: auto auto 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .dialog-surface {
+    padding-bottom: calc(var(--sp-6) + env(safe-area-inset-bottom));
+  }
+
+  @starting-style {
+    .settings-dialog[open] {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+}
+
+/* Desktop Layout */
+@media (min-width: 900px) {
+  body {
+    padding-bottom: 0;
+  }
+
+  .app-shell {
+    max-width: 1120px;
+    padding: var(--sp-12);
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-12);
+    align-items: start;
+  }
+
+  .receipt-panel {
+    position: sticky;
+    top: var(--sp-12);
+  }
+
+  .receipt-card {
+    padding: var(--sp-8);
+  }
+
+  .sticky-bar {
+    display: none;
+  }
+}
+
+.plan-currency {
+  font-weight: 400;
+  color: var(--text-tertiary);
+}
+
+.plan-price:has(.data-value.filled) .plan-currency {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Dialog exit state */
+.settings-dialog:not([open]) {
+  opacity: 0;
+  transform: translateY(12px) scale(0.98);
+}
+
+.settings-dialog:not([open])::backdrop {
+  opacity: 0;
+}
+
+@media (max-width: 599px) {
+  .settings-dialog:not([open]) {
+    transform: translateY(100%);
+  }
+}
+
+/* Very narrow screens */
+@media screen and (max-width: 360px) {
+  .dimension-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .frame-price-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .frame-price-amount {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  #quick-price-display {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .plan-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .plan-pricing {
+    align-self: flex-end;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+
+  .btn-primary:active,
+  .btn-icon:active,
+  .sticky-action:active,
+  .discount-slider::-webkit-slider-thumb:hover,
+  .discount-slider::-moz-range-thumb:hover {
+    transform: none;
+  }
+
+  .price-animate {
+    animation: none;
+  }
+
+  .sticky-bar {
+    transition: none;
+  }
+
+  .settings-dialog,
+  .settings-dialog::backdrop {
+    transition: none;
+  }
+}
+
+/* Print */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  html,
+  body {
+    background: #FFFFFF;
+    color: #000000;
+    padding: 0;
+    margin: 0;
+  }
+
+  .app-shell {
+    display: block;
+    max-width: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .input-panel,
+  .sticky-bar,
+  dialog,
+  .settings-dialog {
+    display: none;
+  }
+
+  .receipt-panel {
+    position: static;
+    width: 100%;
+  }
+
+  .receipt-card {
+    background: #FFFFFF;
+    color: #000000;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .receipt-subtitle,
+  .receipt-date,
+  .spec-label-en,
+  .plan-name-en,
+  .plan-old-price,
+  .receipt-footer,
+  .data-value.empty {
+    color: #4A4A4F;
+  }
+
+  .receipt-title,
+  .spec-label-zh,
+  .spec-value,
+  .plan-name-zh,
+  .data-value.filled {
+    color: #000000;
+  }
+
+  .receipt-header,
+  .receipt-specs,
+  .plan-item,
+  .receipt-footer {
+    border-color: #D2D2D7;
+  }
+
+  .plan-index {
+    background: #FFFFFF;
+    border-color: #000000;
+    color: #000000;
+  }
+
+  .plan-item {
+    break-inside: avoid;
+  }
+}
     </style>
 </head>
-<body class="min-h-screen">
-
-    <div class="max-w-6xl w-full mx-auto lg:flex lg:items-center lg:justify-center lg:min-h-screen p-6 lg:p-0">
-
-        <div class="w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-32">
-
-            <!-- Left: Input -->
-            <div class="flex flex-col justify-center lg:pl-12 order-1">
-                <header class="mb-10 lg:mb-16 mt-4 lg:mt-0">
-                    <div class="inline-flex items-center gap-2 mb-4">
-                        <div class="w-2 h-2 rounded-full" style="background: var(--accent);"></div>
-                        <span class="text-[10px] font-bold uppercase tracking-[0.2em]" style="color: var(--accent);">PRO Edition</span>
-                    </div>
-                    <h1 class="text-4xl lg:text-5xl font-bold leading-tight tracking-tight mb-2 font-serif-num" style="color: var(--ink);">
-                        極致山水
-                    </h1>
-                    <p class="text-stone-400 font-light tracking-widest text-xs lg:text-sm">數位報價系統</p>
-                </header>
-
-                <div class="space-y-4">
-                    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-                        <label for="size-unit" class="label-tiny">尺寸單位</label>
-                        <select id="size-unit" class="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-700">
-                            <option value="tw" selected>台尺</option>
-                            <option value="cm">公分</option>
-                        </select>
-                        <p class="text-xs text-stone-500">切換單位時，照欄位裡的數字重新計價。</p>
-                    </div>
-                    <div class="grid grid-cols-2 gap-8 lg:gap-12">
-                        <div class="input-group">
-                            <label for="length" class="label-tiny">長度（<span id="length-unit">台尺</span>）</label>
-                            <input type="number" id="length" class="raw-input" placeholder="00" inputmode="decimal" min="0" step="any">
-                        </div>
-                        <div class="input-group">
-                            <label for="width" class="label-tiny">寬度（<span id="width-unit">台尺</span>）</label>
-                            <input type="number" id="width" class="raw-input" placeholder="00" inputmode="decimal" min="0" step="any">
-                        </div>
-                    </div>
-
-                    <div class="text-sm text-stone-600">面積：<output id="input-area" for="length width size-unit">—</output> 才</div>
-
-                    <div class="input-group">
-                        <label for="framePrice" class="label-tiny">框條單價（元／台尺）</label>
-                        <input type="number" id="framePrice" class="raw-input" placeholder="0.0" inputmode="decimal" step="0.1">
-                    </div>
-
-                    <!-- Quick Price Box (Frame Only) -->
-                    <div class="quick-price-box">
-                        <div class="relative z-10">
-                            <span class="text-[10px] font-bold tracking-widest text-stone-500 block mb-1">FRAME ONLY</span>
-                            <span class="text-xs text-stone-400 font-sans">純框價格 (不含背板)</span>
-                        </div>
-                        <div class="font-serif-num text-3xl tracking-tight relative z-10">
-                            $ <span id="quick-price-display">0</span>
-                        </div>
-                    </div>
-
-                    <div class="input-group">
-                        <div class="flex justify-between mb-2">
-                            <label class="label-tiny">優惠折扣</label>
-                            <span class="font-serif-num text-lg" style="color: var(--ink);"><span id="discountDisplay">100</span>%</span>
-                        </div>
-                        <div class="py-2">
-                            <input type="range" id="discountRange" min="50" max="100" value="100" step="5" class="w-full">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-8 lg:mt-12 flex gap-4">
-                    <button onclick="window.print()" class="btn-primary w-full flex justify-between items-center group">
-                        <span>列印單據</span>
-                        <span class="group-hover:translate-x-1 transition-transform">→</span>
-                    </button>
-                    <button onclick="APP.toggleSettings()" class="btn-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Right: Receipt -->
-            <div class="flex items-center justify-center order-2 mb-10 lg:mb-0">
-                <div id="receipt-container" class="ticket w-full max-w-md mx-auto">
-
-                    <div>
-                        <div class="flex justify-end mb-8 lg:mb-10">
-                            <div class="text-right">
-                                <div class="text-[10px] font-bold uppercase tracking-widest text-stone-400 mb-1">Date</div>
-                                <div id="receipt-date" class="font-serif-num text-sm text-stone-600"></div>
-                            </div>
-                        </div>
-
-                        <div class="info-dimensions p-6 lg:p-8 mb-8 lg:mb-12">
-                            <div class="grid grid-cols-2 gap-6 lg:gap-8 text-sm">
-                                <div>
-                                    <div class="text-[10px] font-bold uppercase text-stone-400 mb-2">Dimensions</div>
-                                    <div class="font-serif-num text-lg lg:text-xl">
-                                        <span id="disp-l" class="data-value empty">00</span> × <span id="disp-w" class="data-value empty">00</span>
-                                        <span id="disp-unit" class="text-xs text-stone-500 ml-1 font-sans">台尺</span>
-                                    </div>
-                                    <div class="text-xs text-stone-600 mt-1">面積：<span id="disp-area">—</span> 才</div>
-                                </div>
-                                <div class="text-right">
-                                    <div class="text-[10px] font-bold uppercase text-stone-400 mb-2">Unit Price</div>
-                                    <div class="font-serif-num text-lg lg:text-xl">
-                                        $ <span id="disp-p" class="data-value empty">0.0</span><span class="text-xs text-stone-500">／台尺</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="space-y-4">
-                            <!-- 1: 壓克力 — priceA = 200 -->
-                            <div class="price-row group">
-                                <div>
-                                    <div class="text-base lg:text-lg font-bold text-stone-900">
-                                        <span class="font-serif-num mr-2">1.</span> 壓克力裝裱
-                                    </div>
-                                    <div class="text-[10px] text-stone-400 font-sans tracking-wide mt-1 pl-5 lg:pl-6">ACRYLIC GLAZING</div>
-                                </div>
-                                <div class="text-right">
-                                    <div id="old-price-a" class="text-[10px] text-stone-300 line-through h-4 font-serif-num"></div>
-                                    <div class="font-serif-num text-2xl lg:text-3xl">
-                                        $ <span id="price-a" class="data-value empty">00,000</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- 2: PS 塑膠板 — priceB = 140 -->
-                            <div class="price-row group">
-                                <div>
-                                    <div class="text-base lg:text-lg font-bold text-stone-900">
-                                        <span class="font-serif-num mr-2">2.</span> PS 塑膠板
-                                    </div>
-                                    <div class="text-[10px] text-stone-400 font-sans tracking-wide mt-1 pl-5 lg:pl-6">POLYSTYRENE</div>
-                                </div>
-                                <div class="text-right">
-                                    <div id="old-price-b" class="text-[10px] text-stone-300 line-through h-4 font-serif-num"></div>
-                                    <div class="font-serif-num text-2xl lg:text-3xl">
-                                        $ <span id="price-b" class="data-value empty">00,000</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- 3: 藝術卡紙 — priceC = 200 -->
-                            <div class="price-row group">
-                                <div>
-                                    <div class="text-base lg:text-lg font-bold text-stone-900">
-                                        <span class="font-serif-num mr-2">3.</span> 藝術卡紙
-                                    </div>
-                                    <div class="text-[10px] text-stone-400 font-sans tracking-wide mt-1 pl-5 lg:pl-6">MUSEUM MATBOARD</div>
-                                </div>
-                                <div class="text-right">
-                                    <div id="old-price-c" class="text-[10px] text-stone-300 line-through h-4 font-serif-num"></div>
-                                    <div class="font-serif-num text-2xl lg:text-3xl">
-                                        $ <span id="price-c" class="data-value empty">00,000</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="mt-12 lg:mt-16 flex justify-between items-end">
-                        <div class="text-[10px] text-stone-400 uppercase tracking-widest">
-                            <div>ID <span id="ticket-id" class="font-serif-num ml-1 text-stone-500">000-000</span></div>
-                        </div>
-                        <div class="w-24 lg:w-32 border-b pb-2 text-right" style="border-color: var(--accent);">
-                            <span class="font-serif-num text-xs font-bold" style="color: var(--accent);">Shan Shui</span>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
+<body>
+  <main class="app-shell">
+    <section class="input-panel" aria-label="報價參數輸入">
+      <header class="brand-header">
+        <div class="brand-badge">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-edition">PRO Edition</span>
         </div>
-    </div>
+        <h1 class="brand-title">極致山水</h1>
+        <p class="brand-subtitle">數位報價系統</p>
+      </header>
 
-    <!-- Mobile Sticky Footer -->
-    <div id="mobile-sticky-footer" class="sticky-footer">
-        <div class="flex flex-col">
-            <span class="text-[9px] text-stone-400 uppercase tracking-widest font-sans font-bold">純框價格</span>
-            <span class="font-serif-num text-xl font-bold leading-none mt-1" style="color: var(--ink);">$ <span id="sticky-price">0</span></span>
+      <div class="input-card">
+        <div class="section-header">
+          <label class="section-title" for="size-unit">尺寸</label>
+          <select id="size-unit" class="unit-select" aria-label="尺寸單位">
+            <option value="tw" selected>台尺</option>
+            <option value="cm">公分</option>
+          </select>
         </div>
-        <button onclick="document.getElementById('receipt-container').scrollIntoView({behavior: 'smooth'})" class="btn-primary px-5 py-2 text-xs active:scale-95">
-            查看總表
+        <p class="field-hint">切換單位後請確認尺寸</p>
+
+        <div class="dimension-grid">
+          <div class="field-group">
+            <label class="field-label" for="length">長度（<span id="length-unit">台尺</span>）</label>
+            <input type="number" id="length" class="field-input" inputmode="decimal" min="0" step="any" placeholder="0">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="width">寬度（<span id="width-unit">台尺</span>）</label>
+            <input type="number" id="width" class="field-input" inputmode="decimal" min="0" step="any" placeholder="0">
+          </div>
+        </div>
+
+        <p class="area-summary">面積：<output id="input-area" for="length width size-unit" aria-live="polite">—</output> 才</p>
+      </div>
+
+      <div class="input-card">
+        <div class="field-group">
+          <label class="field-label" for="framePrice">框條單價（元／台尺）</label>
+          <input type="number" id="framePrice" class="field-input" inputmode="decimal" min="0" step="0.1" placeholder="0.0">
+        </div>
+      </div>
+
+      <div class="frame-price-card" aria-live="polite" aria-atomic="true">
+        <div class="frame-price-header">
+          <span class="frame-price-title">純框價格（不含背板）</span>
+          <span class="frame-price-subtitle">FRAME ONLY</span>
+        </div>
+        <div class="frame-price-amount"><span class="currency-symbol">$</span><span id="quick-price-display">0</span></div>
+      </div>
+
+      <div class="input-card">
+        <div class="discount-header">
+          <label class="field-label" for="discountRange">優惠折扣</label>
+          <span class="discount-value"><span id="discountDisplay">100</span>%</span>
+        </div>
+        <input type="range" id="discountRange" class="discount-slider" min="50" max="100" value="100" step="5" aria-label="優惠折扣">
+      </div>
+
+      <div class="action-bar">
+        <button type="button" class="btn-primary" onclick="window.print()">列印單據</button>
+        <button type="button" class="btn-icon" aria-label="基價參數設定" onclick="APP.toggleSettings()">
+          <svg class="icon-gear" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
         </button>
-    </div>
+      </div>
+    </section>
 
-    <!-- Settings Modal -->
-    <dialog id="settingsDialog">
-        <div class="bg-white p-8" style="border-radius: 16px;">
-            <div class="flex items-center gap-3 mb-8">
-                <div class="w-8 h-8 rounded-full flex items-center justify-center" style="background: var(--accent-light);">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color: var(--accent);"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                </div>
-                <h3 class="text-xl font-bold font-serif-num">基價參數設定</h3>
-            </div>
-            <div class="space-y-6 text-sm">
-                <div>
-                    <label class="block mb-2 text-stone-400 font-sans text-xs font-bold tracking-widest">方案 1 — 壓克力（元／才）</label>
-                    <input type="number" id="cfg-price-a" class="w-full border-b border-stone-200 py-2 focus:outline-none transition-colors text-lg font-serif-num" style="border-color: var(--line);" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--line)'" step="0.1">
-                </div>
-                <div>
-                    <label class="block mb-2 text-stone-400 font-sans text-xs font-bold tracking-widest">方案 2 — PS 塑膠板（元／才）</label>
-                    <input type="number" id="cfg-price-b" class="w-full border-b border-stone-200 py-2 focus:outline-none transition-colors text-lg font-serif-num" style="border-color: var(--line);" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--line)'" step="0.1">
-                </div>
-                <div>
-                    <label class="block mb-2 text-stone-400 font-sans text-xs font-bold tracking-widest">方案 3 — 藝術卡紙（元／才）</label>
-                    <input type="number" id="cfg-price-c" class="w-full border-b border-stone-200 py-2 focus:outline-none transition-colors text-lg font-serif-num" style="border-color: var(--line);" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--line)'" step="0.1">
-                </div>
-            </div>
-            <div class="mt-10 flex justify-end gap-4">
-                <button onclick="document.getElementById('settingsDialog').close()" class="text-xs font-bold text-stone-400 hover:text-stone-700 tracking-widest py-3 px-4 rounded-lg transition-colors">取消</button>
-                <button onclick="APP.saveConfig()" class="btn-primary px-8 py-3">保存設定</button>
-            </div>
+    <section class="receipt-panel" aria-label="報價單據明細">
+      <div id="receipt-container" class="receipt-card">
+        <header class="receipt-header">
+          <div class="receipt-brand">
+            <span class="receipt-title">極致山水</span>
+            <span class="receipt-subtitle">數位報價系統</span>
+          </div>
+          <div id="receipt-date" class="receipt-date"></div>
+        </header>
+
+        <div class="receipt-specs">
+          <div class="spec-row">
+            <div class="spec-label"><span class="spec-label-zh">尺寸</span><span class="spec-label-en">Dimensions</span></div>
+            <div class="spec-value"><span id="disp-l" class="data-value empty">00</span> × <span id="disp-w" class="data-value empty">00</span> <span id="disp-unit">台尺</span></div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-label"><span class="spec-label-zh">才數</span><span class="spec-label-en">Area</span></div>
+            <div class="spec-value">面積：<span id="disp-area">—</span> 才</div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-label"><span class="spec-label-zh">單價</span><span class="spec-label-en">Unit Price</span></div>
+            <div class="spec-value">$<span id="disp-p" class="data-value empty">0.0</span>／台尺</div>
+          </div>
         </div>
-    </dialog>
 
-    <script>
+        <ul class="plan-list" aria-label="裝裱方案報價">
+          <li class="plan-item">
+            <div class="plan-info">
+              <span class="plan-index">1.</span>
+              <div class="plan-names"><span class="plan-name-zh">壓克力裝裱</span><span class="plan-name-en">ACRYLIC GLAZING</span></div>
+            </div>
+            <div class="plan-pricing">
+              <div id="old-price-a" class="plan-old-price"></div>
+              <div class="plan-price"><span class="plan-currency">$</span><span id="price-a" class="data-value empty">00,000</span></div>
+            </div>
+          </li>
+          <li class="plan-item">
+            <div class="plan-info">
+              <span class="plan-index">2.</span>
+              <div class="plan-names"><span class="plan-name-zh">PS 塑膠板</span><span class="plan-name-en">POLYSTYRENE</span></div>
+            </div>
+            <div class="plan-pricing">
+              <div id="old-price-b" class="plan-old-price"></div>
+              <div class="plan-price"><span class="plan-currency">$</span><span id="price-b" class="data-value empty">00,000</span></div>
+            </div>
+          </li>
+          <li class="plan-item">
+            <div class="plan-info">
+              <span class="plan-index">3.</span>
+              <div class="plan-names"><span class="plan-name-zh">藝術卡紙</span><span class="plan-name-en">MUSEUM MATBOARD</span></div>
+            </div>
+            <div class="plan-pricing">
+              <div id="old-price-c" class="plan-old-price"></div>
+              <div class="plan-price"><span class="plan-currency">$</span><span id="price-c" class="data-value empty">00,000</span></div>
+            </div>
+          </li>
+        </ul>
+
+        <footer class="receipt-footer">
+          <span class="receipt-ticket">ID <span id="ticket-id">000-000</span></span>
+          <span class="receipt-signature">Shan Shui</span>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <div id="mobile-sticky-footer" class="sticky-bar">
+    <div class="sticky-summary">
+      <span class="sticky-label">純框價格</span>
+      <span class="sticky-amount">$<span id="sticky-price">0</span></span>
+    </div>
+    <button type="button" class="sticky-action" onclick="document.getElementById('receipt-container').scrollIntoView({behavior:'smooth'})">查看總表</button>
+  </div>
+
+  <dialog id="settingsDialog" class="settings-dialog" aria-label="基價參數設定">
+    <div class="dialog-surface">
+      <h2 class="dialog-title">基價參數設定</h2>
+      <div class="dialog-fields">
+        <div class="field-group">
+          <label class="field-label" for="cfg-price-a">方案 1 — 壓克力（元／才）</label>
+          <input type="number" step="0.1" id="cfg-price-a" class="field-input">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfg-price-b">方案 2 — PS 塑膠板（元／才）</label>
+          <input type="number" step="0.1" id="cfg-price-b" class="field-input">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfg-price-c">方案 3 — 藝術卡紙（元／才）</label>
+          <input type="number" step="0.1" id="cfg-price-c" class="field-input">
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn-secondary" onclick="document.getElementById('settingsDialog').close()">取消</button>
+        <button type="button" class="btn-primary" onclick="APP.saveConfig()">保存設定</button>
+      </div>
+    </div>
+  </dialog>
+<script>
         const APP = (() => {
             const elements = {
                 length: document.getElementById('length'),
@@ -569,8 +1293,8 @@
                 ticketId: document.getElementById('ticket-id')
             };
 
-            // ★ 更新後的預設價格：壓克力 200、PS 140、藝術卡紙 200
-            let config = { priceA: 200, priceB: 140, priceC: 200 };
+            // ★ 更新後的預設價格：壓克力 200、PS 140、藝術卡紙 250
+            let config = { priceA: 200, priceB: 140, priceC: 250 };
             const formatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
             const areaFormatter = new Intl.NumberFormat('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             const CM_PER_TW_FOOT = 30.3;
@@ -673,6 +1397,13 @@
                         localStorage.setItem('g_cfg_v4', JSON.stringify(config));
                     }
 
+                    // 藝術卡紙預設改為 250：只把舊預設 200 升級一次，自訂過的價格不動
+                    if (!localStorage.getItem('g_cfg_c250')) {
+                        if (config.priceC == null || Number(config.priceC) === 200) config.priceC = 250;
+                        localStorage.setItem('g_cfg_v4', JSON.stringify(config));
+                        localStorage.setItem('g_cfg_c250', '1');
+                    }
+
                     const d = new Date();
                     elements.date.textContent = d.toLocaleDateString('en-US', {year:'numeric', month:'2-digit', day:'2-digit'}).replace(/\//g, '.');
                     elements.ticketId.textContent = Math.floor(Math.random() * 900000 + 100000);
@@ -718,5 +1449,19 @@
 
         window.addEventListener('DOMContentLoaded', APP.init);
     </script>
+<script>
+{
+  const dialog = document.getElementById('settingsDialog');
+  const outside = e => {
+    const r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  let startedOutside = false;
+  dialog.addEventListener('pointerdown', e => { startedOutside = outside(e); });
+  dialog.addEventListener('click', e => {
+    if (startedOutside && outside(e)) dialog.close();
+    startedOutside = false;
+  });
+}
+</script>
 </body>
-</html>
