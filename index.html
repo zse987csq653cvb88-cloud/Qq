@@ -286,6 +286,27 @@ button { cursor: pointer; font-family: inherit; }
 .seg button { min-height: 44px; border: 0; border-right: 2px solid var(--ink); border-radius: 0; background: var(--surface); color: var(--ink); font-family: inherit; font-weight: 700; font-size: 14px; }
 .seg button:last-child { border-right: 0; }
 .seg button[aria-pressed="true"] { background: var(--lime); }
+.seg-2 { grid-template-columns: repeat(2, 1fr); }
+.seg-2 button { font-family: var(--font-display); font-weight: 900; font-size: 18px; min-height: 48px; }
+.lb-mini { min-height: 36px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 0; background: var(--surface); color: var(--ink); font-family: var(--font-mono); font-size: 12px; font-weight: 700; cursor: pointer; }
+.lb-mini:active { background: var(--lime); }
+.lb-wide { width: 100%; }
+.lb-toggle { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 16px; border: 2px solid var(--ink); border-radius: 0; background: var(--surface); color: var(--ink); font-family: inherit; text-align: left; cursor: pointer; }
+.lb-toggle span { font-family: var(--font-display); font-weight: 900; font-size: 18px; }
+.lb-toggle small { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.lb-toggle[aria-pressed="true"] { background: var(--lime); box-shadow: 4px 4px 0 var(--ink); }
+.lb-toggle[aria-pressed="true"] small { color: var(--ink); }
+.lb-toggle[aria-pressed="true"] span::after { content: " · 已開"; font-size: 13px; }
+.lb-confirm { min-height: 56px; border: 2px solid var(--ink); border-radius: 0; background: var(--lime); color: var(--ink); font-family: inherit; font-weight: 900; font-size: 17px; box-shadow: 4px 4px 0 var(--ink); cursor: pointer; transition: transform 120ms var(--ease), box-shadow 120ms var(--ease); }
+.lb-confirm:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.lb-confirm:disabled { background: var(--cream); color: var(--muted); box-shadow: none; cursor: not-allowed; }
+.lb-opts { border: 2px solid var(--ink); background: var(--surface); }
+.lb-opts h3 { margin: 0; padding: 10px 14px; background: var(--ink); color: var(--cream); font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; }
+.lb-opt { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px dashed var(--muted); font-size: 13px; line-height: 1.5; }
+.lb-opt:last-child { border-bottom: 0; }
+.lb-ok { margin: 0; padding: 12px 14px; border: 2px solid var(--ink); background: color-mix(in srgb, var(--lime) 35%, #fff); font-weight: 700; }
+.link-banner { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 2px solid var(--ink); background: var(--lime); font-size: 12px; font-weight: 700; line-height: 1.5; }
+.link-banner[hidden] { display: none; }
 .lb-result { background: var(--surface); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 16px; }
 .lb-size { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); border-bottom: 2px solid var(--ink); padding-bottom: 10px; }
 .lb-size strong { white-space: nowrap; font-family: var(--font-display); font-size: 28px; font-weight: 900; color: var(--ink); letter-spacing: -.01em; }
@@ -394,6 +415,7 @@ button { cursor: pointer; font-family: inherit; }
   </section>
 
   <section class="calc-section" aria-label="尺寸與單價輸入">
+    <div class="link-banner" id="link-banner" hidden><span id="link-text"></span><button type="button" class="lb-mini" id="link-clear">解除</button></div>
     <div class="input-box input-box-unit">
       <div class="unit-header">
         <label for="size-unit" class="field-label">尺寸單位 · UNIT</label>
@@ -458,6 +480,10 @@ button { cursor: pointer; font-family: inherit; }
           <dt class="spec-label">面積</dt>
           <dd class="spec-val"><span id="disp-area">—</span> 才</dd>
         </div>
+        <div class="spec-row" id="spec-shadow" hidden>
+          <dt class="spec-label">立體框</dt>
+          <dd class="spec-val">＋內框 <span id="disp-shadow"></span></dd>
+        </div>
         <div class="spec-row">
           <dt class="spec-label">單價</dt>
           <dd class="spec-val">$<span id="disp-p" class="data-value empty">0.0</span>／台尺</dd>
@@ -515,32 +541,43 @@ button { cursor: pointer; font-family: inherit; }
     <ol class="cost-plans" id="cost-plans"></ol>
     <p class="cost-note">每件成本＝每張進價 ÷ 一張板可裁的件數（簡易排法，橫直兩種方向取多的，未計鋸路）。各品類自動挑每件最便宜的規格，淺綠底即最省。框條成本＝周長（台尺）× 進價，進價留空時自動用報價單價 ÷ 4。方案三另加卡紙成本＝面積（才）× 單價，跟壓克力、PS 一樣按面積算。進價為你原本成本計算機的歷史價，可直接改，存在這台裝置的瀏覽器。</p>
   </section>
-  <section class="luban-section" id="luban-view" aria-label="魯班尺吉祥字" role="tabpanel" aria-labelledby="tab-luban">
-    <div class="cost-head"><h2 class="cost-title">魯班尺 · 吉祥字</h2><span class="cost-size">單位 cm</span></div>
+  <section class="luban-section" id="luban-view" aria-label="魯班尺吉祥字與卡紙" role="tabpanel" aria-labelledby="tab-luban">
+    <div class="cost-head"><h2 class="cost-title">魯班尺 · <span id="lb-title-mode">吉祥字</span></h2><span class="cost-size">單位 cm</span></div>
+    <div class="seg seg-2" id="lb-mode" role="group" aria-label="模式">
+      <button type="button" data-mode="luck" aria-pressed="true">吉祥字</button>
+      <button type="button" data-mode="mat" aria-pressed="false">卡紙</button>
+    </div>
     <div class="input-pair">
       <div class="input-box"><label class="field-label" for="lb-w">畫心 寬（cm）</label><input class="field-input" id="lb-w" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
       <div class="input-box"><label class="field-label" for="lb-h">畫心 高（cm）</label><input class="field-input" id="lb-h" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
     </div>
+    <button type="button" class="lb-mini lb-wide" id="lb-pull">帶入報價單目前的尺寸</button>
     <div class="input-box">
       <span class="field-label" id="lb-mat-label">卡紙留白（單邊）</span>
-      <div class="seg" role="group" aria-labelledby="lb-mat-label">
+      <div class="seg" data-for="mat" role="group" aria-labelledby="lb-mat-label">
         <button type="button" data-mat="off" aria-pressed="true">無</button>
         <button type="button" data-mat="narrow" aria-pressed="false">窄</button>
         <button type="button" data-mat="standard" aria-pressed="false">標準</button>
         <button type="button" data-mat="wide" aria-pressed="false">寬</button>
       </div>
       <input class="field-input" id="lb-mat" type="number" inputmode="decimal" min="0" step="any" placeholder="或自己填單邊 cm" aria-label="卡紙留白單邊公分" style="font-size:18px">
-      <p class="cost-note" id="lb-mat-note" aria-live="polite">窄／標準／寬會依畫心短邊自動帶入（短邊 × 15／20／25%，限制在 4～8／5～10／6～12 cm）。</p>
+      <p class="cost-note" id="lb-mat-note" aria-live="polite"></p>
     </div>
-    <div class="input-box">
+    <div class="input-box lb-luck-only">
       <label class="field-label" for="lb-frame">框款</label>
       <select id="lb-frame" class="unit-select"></select>
-      <input class="field-input" id="lb-custom" type="number" inputmode="decimal" min="0" step="any" placeholder="自訂框寬加量（cm，已含雙邊）" aria-label="自訂框寬加量" style="font-size:18px" hidden>
+      <input class="field-input" id="lb-frame-custom" type="number" inputmode="decimal" min="0" step="any" placeholder="自訂框寬加量（cm，已含雙邊）" aria-label="自訂框寬加量" style="font-size:18px" hidden>
     </div>
+    <button type="button" class="lb-toggle lb-luck-only" id="lb-shadow" aria-pressed="false"><span>立體框</span><small>報價時多加一隻原尺寸內框的框材</small></button>
     <div id="lb-result"></div>
-    <div class="cost-head"><h2 class="cost-title">各框款一覽</h2></div>
-    <div style="overflow-x:auto"><table class="lb-table" id="lb-table"></table></div>
-    <p class="cost-note">外徑 ＝ 畫心 ＋ 框款加量 ＋ 2 × 卡紙單邊，寬、高各查一次魯班尺（四捨五入到整數 cm，範圍 1～259）。框款加量沿用原本「魯班尺吉祥字計算機」的數字，已含左右雙邊。卡紙留白是網路上常見的做法：短邊的 15～25%，約 4～12 cm。「再加」是寬或高總共要多出的長度。</p>
+    <div id="lb-suggest" class="lb-luck-only"></div>
+    <button type="button" class="lb-confirm" id="lb-confirm">確認，套用到報價單</button>
+    <p class="cost-note" id="lb-status" aria-live="polite"></p>
+    <div id="lb-table-wrap" class="lb-luck-only" hidden>
+      <div class="cost-head"><h2 class="cost-title">各框款一覽</h2></div>
+      <div style="overflow-x:auto"><table class="lb-table" id="lb-table"></table></div>
+    </div>
+    <p class="cost-note">外徑 ＝ 畫心 ＋ 2 × 卡紙單邊 ＋ 框款加量，寬、高各查一次魯班尺（四捨五入到整數 cm，範圍 1～259）。框款加量沿用原本「魯班尺吉祥字計算機」的數字，已含左右雙邊。按「確認」後，報價單的尺寸會換成加好卡紙的框內尺寸（單位自動切成公分）；開了立體框，報價會再多算一隻原畫心尺寸的內框。</p>
   </section>
 </main>
 </div>
@@ -612,6 +649,7 @@ button { cursor: pointer; font-family: inherit; }
 
             // ★ 更新後的預設價格：壓克力 200、PS 140、藝術卡紙 250
             let config = { priceA: 200, priceB: 140, priceC: 250 };
+            let extraFeet = 0; // 立體框：額外一隻內框的周長（台尺），0＝沒開
             const formatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
             const areaFormatter = new Intl.NumberFormat('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             const CM_PER_TW_FOOT = 30.3;
@@ -662,7 +700,7 @@ button { cursor: pointer; font-family: inherit; }
                 elements.stickyFooter.classList.toggle('visible', hasDimensions);
 
                 if (hasDimensions) {
-                    const frameTotal = (lengthInFeet + widthInFeet) * 2 * P;
+                    const frameTotal = ((lengthInFeet + widthInFeet) * 2 + extraFeet) * P;
                     const discountFactor = D / 100;
 
                     const finalFrameOnly = frameTotal * discountFactor;
@@ -695,6 +733,8 @@ button { cursor: pointer; font-family: inherit; }
             };
 
             return {
+                setExtraFeet: (f) => { extraFeet = Number(f) > 0 ? Number(f) : 0; calculate(); },
+                getExtraFeet: () => extraFeet,
                 init: () => {
                     const savedCfg = localStorage.getItem('g_cfg_v4');
                     if (savedCfg) {
@@ -848,7 +888,7 @@ button { cursor: pointer; font-family: inherit; }
     const own = num(st.frame);
     const frameRate = own !== null ? own : (sell > 0 ? sell / 4 : null);
     const frameAuto = own === null && sell > 0;
-    const frameCost = frameRate === null ? null : (d.l + d.w) * 2 * frameRate;
+    const frameCost = frameRate === null ? null : ((d.l + d.w) * 2 + APP.getExtraFeet()) * frameRate;
     const cardRate = num(st.card);
     const cardCost = cardRate === null ? null : d.l * d.w * cardRate;
     const back = d.best[st.back] || null;
@@ -923,7 +963,7 @@ button { cursor: pointer; font-family: inherit; }
 })();
 </script>
 <script>
-// 魯班尺吉祥字：資料與算法移植自原「魯班尺吉祥字計算機」，只留核心功能。
+// 魯班尺吉祥字＋卡紙：資料與算法移植自原「魯班尺吉祥字計算機」，與報價單連動。
 (() => {
   const $ = id => document.getElementById(id);
   const rulerWords = Object.freeze({
@@ -966,16 +1006,17 @@ button { cursor: pointer; font-family: inherit; }
       { id: '702', name: '702 咖', allowance: 12.4 },
       { id: '7032', name: '7032 小金', allowance: 8.0 }
     ];
-  const entries = Object.entries(rulerWords).map(([size, word]) => ({ size: Number(size), word, good: goodWords.has(word) }));
-  const good = entries.filter(e => e.good);
-  const MIN = 1, MAX = 259;
+  const goodList = Object.entries(rulerWords).map(([size, word]) => ({ size: Number(size), word })).filter(e => goodWords.has(e.word));
+  const MIN = 1, MAX = 259, CM_FOOT = 30.3;
   const MATS = { narrow: { r: .15, min: 4, max: 8, label: '窄' }, standard: { r: .2, min: 5, max: 10, label: '標準' }, wide: { r: .25, min: 6, max: 12, label: '寬' } };
-  const KEY = 'g_luban_v1';
-  let st = { w: '', h: '', mat: '', mode: 'off', frame: '124', custom: '' };
+  const KEY = 'g_luban_v2';
+  let st = { mode: 'luck', w: '', h: '', mat: '', matMode: 'off', addW: 0, addH: 0, frame: '124', custom: '' };
   try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  st.shadow = false; // 立體框只在按「確認」後生效，不跨頁面重開保存
+  const save = () => { try { const { shadow, ...rest } = st; localStorage.setItem(KEY, JSON.stringify(rest)); } catch (e) {} };
   const num = v => { const s = String(v ?? '').trim(); if (!s) return null; const n = Number(s); return Number.isFinite(n) && n >= 0 ? n : null; };
   const f1 = n => (Math.round(n * 10) / 10).toString();
+  const r1 = n => Math.round(n * 10) / 10;
 
   function look(exact) {
     const x = Number(exact.toFixed(9));
@@ -983,78 +1024,163 @@ button { cursor: pointer; font-family: inherit; }
     const r = Math.round(x), w = rulerWords[r];
     return { exact: x, r, word: w, good: goodWords.has(w), out: false };
   }
-  function allowance() {
-    if (st.frame === 'custom') return num(st.custom);
-    const f = frames.find(f => f.id === st.frame);
-    return f ? f.allowance : null;
-  }
+  const allowance = () => st.frame === 'custom' ? num(st.custom) : (frames.find(f => f.id === st.frame) || {}).allowance ?? null;
   function autoMat(w, h, mode) {
     const m = MATS[mode], short = Math.min(w, h), raw = short * m.r;
     return { short, raw, value: Math.round(Math.min(m.max, Math.max(m.min, raw)) * 2) / 2, m };
   }
-  function neighbors(r) {
-    return { up: good.find(e => e.size > r), down: [...good].reverse().find(e => e.size < r) };
+  const nextGood = r => goodList.find(e => e.size > r);
+
+  function card() {
+    const w = num(st.w), h = num(st.h);
+    if (!(w > 0 && h > 0)) return null;
+    const m = num(st.mat) || 0;
+    return { w, h, m, cw: w + 2 * m + (st.addW || 0), ch: h + 2 * m + (st.addH || 0) };
   }
-  function dimCard(label, inner, add, matTotal) {
-    const exact = inner + add + matTotal, r = look(exact);
-    if (r.out) return { html: `<div class="lb-dim"><h4>${label}</h4><div class="lb-word">—</div><p class="lb-sub">${f1(exact)} cm 超出範圍（1～259）</p></div>`, exact };
-    const nb = neighbors(r.r);
-    const tips = r.good ? '' : [
-      nb.up ? `再加 <b>${f1(nb.up.size - exact)}</b> cm → ${nb.up.size}（${nb.up.word}）` : '',
-      nb.down ? `或減 <b>${f1(exact - nb.down.size)}</b> cm → ${nb.down.size}（${nb.down.word}）` : ''
-    ].filter(Boolean).join('<br>');
-    return { html: `<div class="lb-dim${r.good ? ' good' : ''}"><h4>${label}　外徑 ${f1(exact)} cm</h4><div><span class="lb-word">${r.word}</span><span class="lb-tag${r.good ? '' : ' bad'}">${r.good ? '吉' : '凶'}</span></div><p class="lb-sub">取 ${r.r} cm${tips ? '<br>' + tips : ''}</p></div>`, exact };
+
+  function dimCard(label, exact, tip) {
+    const r = look(exact);
+    if (r.out) return `<div class="lb-dim"><h4>${label}</h4><div class="lb-word">—</div><p class="lb-sub">${f1(exact)} cm 超出範圍（1～259）</p></div>`;
+    return `<div class="lb-dim${r.good ? ' good' : ''}"><h4>${label}　外徑 ${f1(exact)} cm</h4><div><span class="lb-word">${r.word}</span><span class="lb-tag${r.good ? '' : ' bad'}">${r.good ? '吉' : '凶'}</span></div><p class="lb-sub">取 ${r.r} cm</p></div>`;
+  }
+
+  function suggestions(c, add) {
+    const ex = c.cw + add, ey = c.ch + add;
+    const a = look(ex), b = look(ey);
+    if (a.out || b.out) return '<p class="lb-sub">尺寸超出魯班尺範圍（1～259 cm）。</p>';
+    if (a.good && b.good) return '<p class="lb-ok">✓ 寬、高都是吉字，不用再加。</p>';
+    const needW = a.good ? 0 : (() => { const g = nextGood(a.r); return g ? r1(g.size - ex) : null; })();
+    const needH = b.good ? 0 : (() => { const g = nextGood(b.r); return g ? r1(g.size - ey) : null; })();
+    let html = '<div class="lb-opts"><h3>要加多大才會有字</h3>';
+    if (needW !== null && needH !== null) {
+      const gw = look(ex + needW), gh = look(ey + needH);
+      html += `<div class="lb-opt"><div><b>最少加法</b>：${needW ? `寬 +${f1(needW)}` : ''}${needW && needH ? '、' : ''}${needH ? `高 +${f1(needH)}` : ''} cm（總共）<br><span class="lb-sub">外徑 ${f1(ex + needW)} × ${f1(ey + needH)} → ${gw.word}／${gh.word}</span></div><button type="button" class="lb-mini" data-use="add" data-aw="${needW}" data-ah="${needH}">採用</button></div>`;
+    }
+    const found = [];
+    const m0 = c.m;
+    for (let m = m0 + .5; m <= m0 + 20 && found.length < 2; m = Math.round((m + .5) * 10) / 10) {
+      const x = look(c.w + 2 * m + (st.addW || 0) + add), y = look(c.h + 2 * m + (st.addH || 0) + add);
+      if (!x.out && !y.out && x.good && y.good) found.push({ m, x, y });
+    }
+    found.forEach(f => {
+      html += `<div class="lb-opt"><div><b>卡紙四邊一樣寬</b>：單邊改成 ${f1(f.m)} cm（多 ${f1(f.m - m0)}）<br><span class="lb-sub">外徑 ${f1(f.x.exact)} × ${f1(f.y.exact)} → ${f.x.word}／${f.y.word}</span></div><button type="button" class="lb-mini" data-use="mat" data-m="${f.m}">採用</button></div>`;
+    });
+    return html + '</div>';
   }
 
   function render() {
-    if (!document.body.classList.contains('view-luban')) return;
-    const w = num(st.w), h = num(st.h);
-    const hasSize = w !== null && h !== null && w > 0 && h > 0;
-    if (st.mode !== 'off' && hasSize) {
-      const a = autoMat(w, h, st.mode);
-      st.mat = String(a.value);
-      $('lb-mat').value = st.mat;
-      $('lb-mat-note').textContent = `${a.m.label}：短邊 ${f1(a.short)} × ${Math.round(a.m.r * 100)}% = ${f1(a.raw)} cm，限制在 ${a.m.min}～${a.m.max} cm，取單邊 ${f1(a.value)} cm。卡紙外圍約 ${f1(w + 2 * a.value)} × ${f1(h + 2 * a.value)} cm。`;
-    } else if (st.mode !== 'off') {
+    const luck = st.mode === 'luck';
+    document.querySelectorAll('#lb-mode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === st.mode)));
+    document.querySelectorAll('.lb-luck-only').forEach(e => { e.hidden = !luck; });
+    $('lb-frame-custom').hidden = !luck || st.frame !== 'custom';
+    $('lb-shadow').setAttribute('aria-pressed', String(st.shadow));
+    $('lb-title-mode').textContent = luck ? '吉祥字' : '卡紙';
+    const w = num(st.w), h = num(st.h), has = w > 0 && h > 0;
+    if (st.matMode !== 'off' && has) {
+      const a = autoMat(w, h, st.matMode);
+      st.mat = String(a.value); $('lb-mat').value = st.mat;
+      $('lb-mat-note').textContent = `${a.m.label}：短邊 ${f1(a.short)} × ${Math.round(a.m.r * 100)}% = ${f1(a.raw)} cm，限制在 ${a.m.min}～${a.m.max} cm，取單邊 ${f1(a.value)} cm。`;
+    } else if (st.matMode !== 'off') {
       $('lb-mat-note').textContent = '輸入寬、高後會自動帶入卡紙留白。';
     } else {
-      $('lb-mat-note').textContent = '窄／標準／寬會依畫心短邊自動帶入（短邊 × 15／20／25%，限制在 4～8／5～10／6～12 cm）。';
+      $('lb-mat-note').textContent = '窄／標準／寬依畫心短邊自動帶入（短邊 × 15／20／25%，限制在 4～8／5～10／6～12 cm），也可以自己填。';
     }
-    document.querySelectorAll('#luban-view .seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mat === st.mode)));
-    $('lb-custom').hidden = st.frame !== 'custom';
-    const mat = num(st.mat) ?? 0, add = allowance();
-
-    if (!hasSize) { $('lb-result').innerHTML = '<p class="cost-empty">輸入畫心的寬、高，就會算出外徑與魯班尺吉凶。</p>'; }
-    else if (add === null) { $('lb-result').innerHTML = '<p class="cost-empty">請填自訂框寬加量。</p>'; }
-    else {
-      const a = dimCard('寬', w, add, 2 * mat), b = dimCard('高', h, add, 2 * mat);
-      const name = st.frame === 'custom' ? '自訂框寬' : frames.find(f => f.id === st.frame).name;
-      $('lb-result').innerHTML = `<div class="lb-result"><div class="lb-size"><span>${name}${mat ? ' ＋ 卡紙 ' + f1(mat) + ' cm' : ''}</span><strong>${f1(a.exact)} × ${f1(b.exact)}</strong></div><div class="lb-dims">${a.html}${b.html}</div></div>`;
+    document.querySelectorAll('#luban-view .seg[data-for="mat"] button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mat === st.matMode)));
+    const c = card();
+    const extra = (st.addW || st.addH) ? `<p class="lb-sub">另外加寬 +${f1(st.addW || 0)}、加高 +${f1(st.addH || 0)} cm <button type="button" class="lb-mini" data-use="clear">清除</button></p>` : '';
+    let res = '', sug = '', tbl = '';
+    if (!c) {
+      res = '<p class="cost-empty">輸入畫心的寬、高（或按「帶入報價單尺寸」）。</p>';
+    } else if (!luck) {
+      res = `<div class="lb-result"><div class="lb-size"><span>卡紙外圍（寬 × 高）</span><strong>${f1(c.cw)} × ${f1(c.ch)}</strong></div><p class="lb-sub">畫心 ${f1(c.w)} × ${f1(c.h)} cm ＋ 單邊 ${f1(c.m)} cm${(st.addW || st.addH) ? '＋額外加量' : ''}</p>${extra}</div>`;
+    } else {
+      const add = allowance();
+      if (add === null) res = '<p class="cost-empty">請填自訂框寬加量。</p>';
+      else {
+        const name = st.frame === 'custom' ? '自訂框寬' : frames.find(f => f.id === st.frame).name;
+        res = `<div class="lb-result"><div class="lb-size"><span>${name}${c.m ? ' ＋ 卡紙 ' + f1(c.m) + ' cm' : ''}</span><strong>${f1(c.cw + add)} × ${f1(c.ch + add)}</strong></div><div class="lb-dims">${dimCard('寬', c.cw + add)}${dimCard('高', c.ch + add)}</div><p class="lb-sub">卡紙／框內尺寸 ${f1(c.cw)} × ${f1(c.ch)} cm</p>${extra}</div>`;
+        sug = suggestions(c, add);
+        const m = c.m;
+        const rows = frames.map(f => {
+          const ra = look(c.cw + f.allowance), rb = look(c.ch + f.allowance);
+          const cell = r => r.out ? '—' : `<span class="${r.good ? 'lb-g' : 'lb-b'}">${r.r} ${r.word}</span>`;
+          const both = !ra.out && !rb.out && ra.good && rb.good;
+          return `<tr class="${both ? 'both' : ''}${st.frame === f.id ? ' sel' : ''}"><td>${f.name}</td><td>${f1(ra.exact)} × ${f1(rb.exact)}</td><td>${cell(ra)}</td><td>${cell(rb)}</td></tr>`;
+        }).join('');
+        tbl = `<thead><tr><th>框款</th><th>外徑 寬×高</th><th>寬</th><th>高</th></tr></thead><tbody>${rows}</tbody>`;
+      }
     }
-
-    if (!hasSize) { $('lb-table').innerHTML = ''; return; }
-    const rows = frames.map(f => {
-      const ra = look(w + f.allowance + 2 * mat), rb = look(h + f.allowance + 2 * mat);
-      const cell = r => r.out ? '—' : `<span class="${r.good ? 'lb-g' : 'lb-b'}">${r.r} ${r.word}</span>`;
-      const both = !ra.out && !rb.out && ra.good && rb.good;
-      return `<tr class="${both ? 'both' : ''}${st.frame === f.id ? ' sel' : ''}"><td>${f.name}</td><td>${f1(ra.exact)} × ${f1(rb.exact)}</td><td>${cell(ra)}</td><td>${cell(rb)}</td></tr>`;
-    }).join('');
-    $('lb-table').innerHTML = `<thead><tr><th>框款</th><th>外徑 寬×高</th><th>寬</th><th>高</th></tr></thead><tbody>${rows}</tbody>`;
+    $('lb-result').innerHTML = res;
+    $('lb-suggest').innerHTML = sug;
+    $('lb-table').innerHTML = tbl;
+    $('lb-table-wrap').hidden = !tbl || !luck;
+    $('lb-confirm').disabled = !c || (luck && allowance() === null);
+    $('lb-confirm').textContent = luck && st.shadow ? '確認，套用到報價單（含立體框）' : '確認，套用到報價單';
   }
 
+  // ===== 與報價單連動 =====
+  const quoteCm = () => {
+    const cm = $('size-unit').value === 'cm', k = cm ? 1 : CM_FOOT;
+    const l = parseFloat($('length').value) || 0, w = parseFloat($('width').value) || 0;
+    return l > 0 && w > 0 ? { w: r1(l * k), h: r1(w * k) } : null;
+  };
+  function fire(el, type) { el.dispatchEvent(new Event(type, { bubbles: true })); }
+  function showLink(info) {
+    const b = $('link-banner');
+    b.hidden = !info;
+    $('spec-shadow').hidden = !(info && info.shadow);
+    if (!info) return;
+    $('link-text').textContent = `已套用魯班尺：框內尺寸 ${f1(info.cw)} × ${f1(info.ch)} cm` + (info.shadow ? `；立體框＋內框 ${f1(info.w)} × ${f1(info.h)} cm` : '');
+    $('disp-shadow').textContent = info.shadow ? `${f1(info.w)} × ${f1(info.h)} cm` : '';
+  }
+  window.QQLINK = { clear() { APP.setExtraFeet(0); showLink(null); } };
+  function apply() {
+    const c = card(); if (!c) return;
+    const luck = st.mode === 'luck';
+    $('size-unit').value = 'cm'; fire($('size-unit'), 'change');
+    $('length').value = r1(c.cw); fire($('length'), 'input');
+    $('width').value = r1(c.ch); fire($('width'), 'input');
+    const shadow = luck && st.shadow;
+    APP.setExtraFeet(shadow ? (c.w + c.h) * 2 / CM_FOOT : 0);
+    showLink({ cw: c.cw, ch: c.ch, w: c.w, h: c.h, shadow });
+    $('lb-status').innerHTML = `✓ 已套用到報價單：${f1(c.cw)} × ${f1(c.ch)} cm${shadow ? '，並加上原尺寸內框的框材' : ''}。 <button type="button" class="lb-mini" id="lb-goquote">去看報價</button>`;
+    $('lb-goquote').addEventListener('click', () => $('tab-quote').click());
+  }
+
+  // ===== 事件 =====
   $('lb-frame').innerHTML = frames.map(f => `<option value="${f.id}">${f.name}（加 ${f.allowance} cm）</option>`).join('') + '<option value="custom">自訂框寬</option>';
-  $('lb-w').value = st.w; $('lb-h').value = st.h; $('lb-mat').value = st.mat; $('lb-frame').value = st.frame; $('lb-custom').value = st.custom;
-  $('lb-w').addEventListener('input', e => { st.w = e.target.value; save(); render(); });
-  $('lb-h').addEventListener('input', e => { st.h = e.target.value; save(); render(); });
-  $('lb-mat').addEventListener('input', e => { st.mat = e.target.value; st.mode = 'off'; save(); render(); });
-  $('lb-custom').addEventListener('input', e => { st.custom = e.target.value; save(); render(); });
-  $('lb-frame').addEventListener('change', e => { st.frame = e.target.value; save(); render(); });
-  document.querySelectorAll('#luban-view .seg button').forEach(b => b.addEventListener('click', () => {
-    st.mode = b.dataset.mat;
-    if (st.mode === 'off') { st.mat = ''; $('lb-mat').value = ''; }
-    save(); render();
+  $('lb-w').value = st.w; $('lb-h').value = st.h; $('lb-mat').value = st.mat; $('lb-frame').value = st.frame; $('lb-frame-custom').value = st.custom;
+  const on = (id, ev, fn) => $(id).addEventListener(ev, fn);
+  const edit = fn => e => { fn(e); $('lb-status').textContent = ''; save(); render(); };
+  on('lb-w', 'input', edit(e => { st.w = e.target.value; st.addW = st.addH = 0; }));
+  on('lb-h', 'input', edit(e => { st.h = e.target.value; st.addW = st.addH = 0; }));
+  on('lb-mat', 'input', edit(e => { st.mat = e.target.value; st.matMode = 'off'; st.addW = st.addH = 0; }));
+  on('lb-frame-custom', 'input', edit(e => { st.custom = e.target.value; }));
+  on('lb-frame', 'change', edit(e => { st.frame = e.target.value; }));
+  on('lb-shadow', 'click', edit(() => { st.shadow = !st.shadow; }));
+  on('lb-pull', 'click', edit(() => {
+    const q = quoteCm();
+    if (q) { st.w = String(q.w); st.h = String(q.h); st.addW = st.addH = 0; $('lb-w').value = st.w; $('lb-h').value = st.h; }
+    else $('lb-status').textContent = '報價單還沒有尺寸，先到報價單輸入。';
   }));
-  document.addEventListener('viewchange', render);
+  on('lb-confirm', 'click', apply);
+  document.querySelectorAll('#lb-mode button').forEach(b => b.addEventListener('click', edit(() => { st.mode = b.dataset.mode; })));
+  document.querySelectorAll('#luban-view .seg[data-for="mat"] button').forEach(b => b.addEventListener('click', edit(() => {
+    st.matMode = b.dataset.mat; st.addW = st.addH = 0;
+    if (st.matMode === 'off') { st.mat = ''; $('lb-mat').value = ''; }
+  })));
+  $('lb-suggest').addEventListener('click', edit(e => {
+    const t = e.target.closest('[data-use]'); if (!t) return;
+    if (t.dataset.use === 'add') { st.addW = r1((st.addW || 0) + Number(t.dataset.aw)); st.addH = r1((st.addH || 0) + Number(t.dataset.ah)); }
+    else if (t.dataset.use === 'mat') { st.mat = t.dataset.m; st.matMode = 'off'; st.addW = st.addH = 0; $('lb-mat').value = st.mat; }
+  }));
+  $('lb-result').addEventListener('click', edit(e => { if (e.target.closest('[data-use="clear"]')) st.addW = st.addH = 0; }));
+  on('link-clear', 'click', () => { window.QQLINK.clear(); });
+  document.addEventListener('viewchange', () => {
+    if (!document.body.classList.contains('view-luban')) return;
+    if (!num(st.w) && !num(st.h)) { const q = quoteCm(); if (q) { st.w = String(q.w); st.h = String(q.h); $('lb-w').value = st.w; $('lb-h').value = st.h; } }
+    render();
+  });
   render();
 })();
 </script>
