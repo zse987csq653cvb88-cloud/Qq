@@ -341,19 +341,29 @@
                 </header>
 
                 <div class="space-y-4">
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <label for="size-unit" class="label-tiny">尺寸單位</label>
+                        <select id="size-unit" class="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-700">
+                            <option value="tw" selected>台尺</option>
+                            <option value="cm">公分</option>
+                        </select>
+                        <p class="text-xs text-stone-500">切換單位時，照欄位裡的數字重新計價。</p>
+                    </div>
                     <div class="grid grid-cols-2 gap-8 lg:gap-12">
                         <div class="input-group">
-                            <label class="label-tiny">長度 (CM)</label>
-                            <input type="number" id="length" class="raw-input" placeholder="00" inputmode="decimal" step="0.1">
+                            <label for="length" class="label-tiny">長度（<span id="length-unit">台尺</span>）</label>
+                            <input type="number" id="length" class="raw-input" placeholder="00" inputmode="decimal" min="0" step="any">
                         </div>
                         <div class="input-group">
-                            <label class="label-tiny">寬度 (CM)</label>
-                            <input type="number" id="width" class="raw-input" placeholder="00" inputmode="decimal" step="0.1">
+                            <label for="width" class="label-tiny">寬度（<span id="width-unit">台尺</span>）</label>
+                            <input type="number" id="width" class="raw-input" placeholder="00" inputmode="decimal" min="0" step="any">
                         </div>
                     </div>
 
+                    <div class="text-sm text-stone-600">面積：<output id="input-area" for="length width size-unit">—</output> 才</div>
+
                     <div class="input-group">
-                        <label class="label-tiny">框條單價 ($)</label>
+                        <label for="framePrice" class="label-tiny">框條單價（元／台尺）</label>
                         <input type="number" id="framePrice" class="raw-input" placeholder="0.0" inputmode="decimal" step="0.1">
                     </div>
 
@@ -408,13 +418,14 @@
                                     <div class="text-[10px] font-bold uppercase text-stone-400 mb-2">Dimensions</div>
                                     <div class="font-serif-num text-lg lg:text-xl">
                                         <span id="disp-l" class="data-value empty">00</span> × <span id="disp-w" class="data-value empty">00</span>
-                                        <span class="text-xs text-stone-400 ml-1 font-sans">CM</span>
+                                        <span id="disp-unit" class="text-xs text-stone-500 ml-1 font-sans">台尺</span>
                                     </div>
+                                    <div class="text-xs text-stone-600 mt-1">面積：<span id="disp-area">—</span> 才</div>
                                 </div>
                                 <div class="text-right">
                                     <div class="text-[10px] font-bold uppercase text-stone-400 mb-2">Unit Price</div>
                                     <div class="font-serif-num text-lg lg:text-xl">
-                                        $ <span id="disp-p" class="data-value empty">0.0</span>
+                                        $ <span id="disp-p" class="data-value empty">0.0</span><span class="text-xs text-stone-500">／台尺</span>
                                     </div>
                                 </div>
                             </div>
@@ -505,15 +516,15 @@
             </div>
             <div class="space-y-6 text-sm">
                 <div>
-                    <label class="block mb-2 text-stone-400 font-sans text-xs font-bold tracking-widest">方案 1 — 壓克力</label>
+                    <label class="block mb-2 text-stone-400 font-sans text-xs font-bold tracking-widest">方案 1 — 壓克力（元／才）</label>
                     <input type="number" id="cfg-price-a" class="w-full border-b border-stone-200 py-2 focus:outline-none transition-colors text-lg font-serif-num" style="border-color: var(--line);" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--line)'" step="0.1">
                 </div>
                 <div>
-                    <label class="block mb-2 text-stone-400 font-sans text-xs font-bold tracking-widest">方案 2 — PS 塑膠板</label>
+                    <label class="block mb-2 text-stone-400 font-sans text-xs font-bold tracking-widest">方案 2 — PS 塑膠板（元／才）</label>
                     <input type="number" id="cfg-price-b" class="w-full border-b border-stone-200 py-2 focus:outline-none transition-colors text-lg font-serif-num" style="border-color: var(--line);" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--line)'" step="0.1">
                 </div>
                 <div>
-                    <label class="block mb-2 text-stone-400 font-sans text-xs font-bold tracking-widest">方案 3 — 藝術卡紙</label>
+                    <label class="block mb-2 text-stone-400 font-sans text-xs font-bold tracking-widest">方案 3 — 藝術卡紙（元／才）</label>
                     <input type="number" id="cfg-price-c" class="w-full border-b border-stone-200 py-2 focus:outline-none transition-colors text-lg font-serif-num" style="border-color: var(--line);" onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--line)'" step="0.1">
                 </div>
             </div>
@@ -529,6 +540,12 @@
             const elements = {
                 length: document.getElementById('length'),
                 width: document.getElementById('width'),
+                sizeUnit: document.getElementById('size-unit'),
+                lengthUnit: document.getElementById('length-unit'),
+                widthUnit: document.getElementById('width-unit'),
+                dispUnit: document.getElementById('disp-unit'),
+                inputArea: document.getElementById('input-area'),
+                dispArea: document.getElementById('disp-area'),
                 framePrice: document.getElementById('framePrice'),
                 discount: document.getElementById('discountRange'),
                 discountDisplay: document.getElementById('discountDisplay'),
@@ -555,6 +572,8 @@
             // ★ 更新後的預設價格：壓克力 200、PS 140、藝術卡紙 200
             let config = { priceA: 200, priceB: 140, priceC: 200 };
             const formatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+            const areaFormatter = new Intl.NumberFormat('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const CM_PER_TW_FOOT = 30.3;
 
             const updateText = (el, value, isMoney = false) => {
                 const newText = value > 0
@@ -579,17 +598,30 @@
                 const P = parseFloat(elements.framePrice.value) || 0;
                 const D = parseFloat(elements.discount.value) || 100;
 
+                const isCm = elements.sizeUnit.value === 'cm';
+                const unitLabel = isCm ? '公分' : '台尺';
+                const divisor = isCm ? CM_PER_TW_FOOT : 1;
+                const lengthInFeet = L / divisor;
+                const widthInFeet = W / divisor;
+                const hasDimensions = L > 0 && W > 0;
+                const area = hasDimensions ? lengthInFeet * widthInFeet : 0;
+
                 elements.discountDisplay.textContent = D;
+                elements.lengthUnit.textContent = unitLabel;
+                elements.widthUnit.textContent = unitLabel;
+                elements.dispUnit.textContent = unitLabel;
+                const areaText = !hasDimensions ? '—' : area < 0.005 ? '<0.01' : areaFormatter.format(area);
+                elements.inputArea.textContent = areaText;
+                elements.dispArea.textContent = areaText;
 
                 updateText(elements.dispL, L);
                 updateText(elements.dispW, W);
                 updateText(elements.dispP, P, true);
 
-                elements.stickyFooter.classList.toggle('visible', L > 0 && W > 0);
+                elements.stickyFooter.classList.toggle('visible', hasDimensions);
 
-                if (L > 0 && W > 0) {
-                    const frameTotal = (L + W) * 2 * P;
-                    const area = L * W;
+                if (hasDimensions) {
+                    const frameTotal = (lengthInFeet + widthInFeet) * 2 * P;
                     const discountFactor = D / 100;
 
                     const finalFrameOnly = frameTotal * discountFactor;
@@ -649,6 +681,7 @@
                         el.addEventListener('input', calculate);
                     });
 
+                    elements.sizeUnit.addEventListener('change', calculate);
                     elements.length.focus();
                     calculate();
 
