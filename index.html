@@ -305,6 +305,7 @@ button { cursor: pointer; font-family: inherit; }
 .lb-opt { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px dashed var(--muted); font-size: 13px; line-height: 1.5; }
 .lb-opt:last-child { border-bottom: 0; }
 .lb-col { flex-direction: column; align-items: stretch; }
+.lb-range.sel { background: color-mix(in srgb, var(--lime) 28%, transparent); box-shadow: inset 4px 0 0 var(--ink); padding-left: 8px; }
 .lb-range { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px dashed var(--muted); font-size: 13px; line-height: 1.5; }
 .lb-ok { margin: 0; padding: 12px 14px; border: 2px solid var(--ink); background: color-mix(in srgb, var(--lime) 35%, #fff); font-weight: 700; }
 .spec-extra { display: flex; flex-direction: column; gap: 8px; }
@@ -1028,14 +1029,18 @@ button { cursor: pointer; font-family: inherit; }
   const MIN = 1, MAX = 259, CM_FOOT = 30.3;
   const MATS = { narrow: { r: .15, min: 4, max: 8, label: '窄' }, standard: { r: .2, min: 5, max: 10, label: '標準' }, wide: { r: .25, min: 6, max: 12, label: '寬' } };
   const KEY = 'g_luban_v2';
-  let st = { mode: 'luck', w: '', h: '', mat: '', manualMat: '', matMode: 'off', addW: 0, addH: 0, frame: '124', custom: '', p1: '', p2: '' };
+  let st = { mode: 'luck', w: '', h: '', mat: '', manualMat: '', matBase: null, matMode: 'off', addW: 0, addH: 0, frame: '124', custom: '', p1: '', p2: '' };
   try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   st.shadow = false; // 立體框只在按「確認」後生效，不跨頁面重開保存
   const save = () => { try { const { shadow, ...rest } = st; localStorage.setItem(KEY, JSON.stringify(rest)); } catch (e) {} };
   // 返回上一步：取中間、換卡紙模式、帶入尺寸、清除加量之前先存一份，按「返回上一步」就能還原，不用重打數字。
   const hist = [];
-  const SNAP_KEYS = ['w', 'h', 'mat', 'matMode', 'manualMat', 'addW', 'addH', 'frame', 'custom'];
-  const remember = () => { hist.push(Object.fromEntries(SNAP_KEYS.map(k => [k, st[k]]))); if (hist.length > 30) hist.shift(); };
+  const SNAP_KEYS = ['w', 'h', 'mat', 'matMode', 'manualMat', 'matBase', 'addW', 'addH', 'frame', 'custom'];
+  // 同一欄位、1.5 秒內連續打字只記一次；換欄位或停頓後再打會另記一步。這樣手動改尺寸後按「返回上一步」會回到打字之前。
+  let typing = null, typingAt = 0;
+  const remember = () => { typing = null; hist.push(Object.fromEntries(SNAP_KEYS.map(k => [k, st[k]]))); if (hist.length > 30) hist.shift(); };
+  const rememberTyping = field => { const now = Date.now(); if (typing !== field || now - typingAt > 1500) remember(); typing = field; typingAt = now; };
+  const undo = () => { const s = hist.pop(); if (!s) return; typing = null; Object.assign(st, s); syncInputs(); };
   const num = v => { const s = String(v ?? '').trim(); if (!s) return null; const n = Number(s); return Number.isFinite(n) && n >= 0 ? n : null; };
   const f1 = n => (Math.round(n * 10) / 10).toString();
   const r1 = n => Math.round(n * 10) / 10;
@@ -1086,35 +1091,40 @@ button { cursor: pointer; font-family: inherit; }
   function suggestions(c, add) {
     const ex = c.cw + add, ey = c.ch + add;
     const a = look(ex), b = look(ey);
-    if (a.out || b.out) return '<p class="lb-sub">尺寸超出魯班尺範圍（1～259 cm）。</p>';
+    const undoBtn = hist.length ? '<button type="button" class="lb-mini" data-use="undo">↶ 返回上一步</button>' : '';
+    if (a.out || b.out) return `<p class="lb-sub">尺寸超出魯班尺範圍（1～259 cm），沒有可選的區間。${hist.length ? '可以按「返回上一步」。' : ''}</p>${undoBtn}`;
     let html = (a.good && b.good) ? '<p class="lb-ok">✓ 目前寬、高都是吉字。想要更大的話，可以參考下面的區間。</p>' : '';
     // 各邊獨立：之後幾段吉祥區間
     const side = (label, ex, key) => {
-      const list = runs.filter(r => r.b + .5 > ex && r.a - .5 <= 259).slice(0, 4);
-      return `<div class="lb-opt lb-col"><b>${label}（目前外徑 ${f1(ex)}）</b>${list.map(r => {
-        const t = bandText(ex, r), inside = ex >= r.a - .5 && ex < r.b + .5;
-        // 按鈕一直留著：已經在中間就變灰色「已在中間」，不會消失。
-        const cur = st['add' + key] || 0, move = Math.max(0, r1(cur + t.mid)) - cur, atMid = Math.abs(move) < .05;
-        return `<div class="lb-range"><span>外徑 ${f1(t.lo)}～${f1(t.hi)} → ${wordsText(r.words)}<br><span class="lb-sub">${inside ? '目前就在這段' : `再加 ${f1(t.addLo)}～${f1(t.addHi)} cm（總共）`}</span></span><button type="button" class="lb-mini" data-use="side" data-k="${key}" data-v="${t.mid}"${atMid ? ' disabled' : ''}>${atMid ? '已在中間' : '取中間'}</button></div>`;
+      // 清單以「還沒加量前」的外徑為錨點：按了取中間，清單裡的其他區間不會跟著消失，想換哪段直接按。
+      const cur = st['add' + key] || 0, base = r1(ex - cur);
+      const list = runs.filter(r => r.b + .5 > base && r.a - .5 <= 259).slice(0, 4);
+      return `<div class="lb-opt lb-col"><b>${label}（目前外徑 ${f1(ex)}${cur ? `，已加 ${f1(cur)}` : ''}）</b>${list.map(r => {
+        const t = bandText(base, r), inside = ex >= r.a - .5 && ex < r.b + .5;
+        const target = Math.max(0, t.mid), picked = Math.abs(cur - target) < .05;   // target：從原外徑算起「總共加多少」到這段中間
+        const sub = picked ? '✓ 目前已取這段中間' : (t.addHi <= 0 ? '原尺寸就在這段' : `再加 ${f1(t.addLo)}～${f1(t.addHi)} cm（總共）`);
+        return `<div class="lb-range${inside ? ' sel' : ''}"><span>外徑 ${f1(t.lo)}～${f1(t.hi)} → ${wordsText(r.words)}<br><span class="lb-sub">${sub}</span></span><button type="button" class="lb-mini" data-use="side" data-k="${key}" data-v="${target}"${picked ? ' disabled' : ''}>${picked ? '✓ 已選' : '取中間'}</button></div>`;
       }).join('')}</div>`;
     };
-    html += `<div class="lb-opts"><h3>還可以加到哪個區間</h3>${side('寬', ex, 'W')}${side('高', ey, 'H')}`;
+    html += `<div class="lb-opts"><h3>還可以加到哪個區間</h3>${undoBtn ? `<div class="lb-opt">${undoBtn}</div>` : ''}${side('寬', ex, 'W')}${side('高', ey, 'H')}`;
     // 卡紙四邊一樣寬：連續的單邊區間，兩邊都吉
     // 從 0 開始掃，保留「目前所在的那一段」完整範圍；按取中間後這一段不會縮短或消失。
     const allRanges = []; let cur = null;
-    for (let m = 0; m <= c.m + 15 + 1e-9; m = Math.round((m + .5) * 10) / 10) {
-      const x = look(c.w + 2 * m + (st.addW || 0) + add), y = look(c.h + 2 * m + (st.addH || 0) + add);
+    // 錨點 mb：第一次按取中間前的卡紙單邊；之後清單固定不變，其他區間不會消失。選卡紙會清掉加量，所以這裡不算加量。
+    const mb = st.matBase == null ? c.m : Number(st.matBase);
+    for (let m = 0; m <= mb + 15 + 1e-9; m = Math.round((m + .5) * 10) / 10) {
+      const x = look(c.w + 2 * m + add), y = look(c.h + 2 * m + add);
       const ok = !x.out && !y.out && x.good && y.good;
       if (ok) { if (!cur) cur = { m1: m, m2: m, x, y }; cur.m2 = m; } else if (cur) { allRanges.push(cur); cur = null; }
     }
     if (cur) allRanges.push(cur);
-    const ranges = allRanges.filter(r => r.m2 >= c.m - 1e-9);
+    const ranges = allRanges.filter(r => r.m2 >= mb - 1e-9);
     const w0 = c.w, h0 = c.h;
     const modeVals = Object.keys(MATS).map(k => ({ k, v: autoMat(w0, h0, k).value }));
     html += `<div class="lb-opt lb-col"><b>卡紙四邊一樣寬（目前單邊 ${f1(c.m)} cm）</b>${ranges.length ? ranges.slice(0, 4).map(r => {
       const tags = modeVals.filter(t => t.v >= r.m1 && t.v <= r.m2).map(t => MATS[t.k].label).join('、');
-      const mid = Math.round(((r.m1 + r.m2) / 2) * 2) / 2, atMid = Math.abs(mid - c.m) < .01;
-      return `<div class="lb-range"><span>單邊 ${r.m1 === r.m2 ? f1(r.m1) : f1(r.m1) + '～' + f1(r.m2)} cm → ${r.x.word}／${r.y.word}${tags ? '<br><span class="lb-sub">含「' + tags + '」留白</span>' : ''}</span><button type="button" class="lb-mini" data-use="mat" data-m="${mid}"${atMid ? ' disabled' : ''}>${atMid ? '已在中間' : '取中間'}</button></div>`;
+      const mid = Math.round(((r.m1 + r.m2) / 2) * 2) / 2, picked = Math.abs(mid - c.m) < .01, inside = c.m >= r.m1 - 1e-9 && c.m <= r.m2 + 1e-9;
+      return `<div class="lb-range${inside ? ' sel' : ''}"><span>單邊 ${r.m1 === r.m2 ? f1(r.m1) : f1(r.m1) + '～' + f1(r.m2)} cm → ${r.x.word}／${r.y.word}${tags ? '<br><span class="lb-sub">含「' + tags + '」留白</span>' : ''}</span><button type="button" class="lb-mini" data-use="mat" data-m="${mid}"${picked ? ' disabled' : ''}>${picked ? '✓ 已選' : '取中間'}</button></div>`;
     }).join('') : '<p class="lb-sub">這個範圍內找不到兩邊同時吉的單邊。</p>'}</div></div>`;
     return html;
   }
@@ -1208,10 +1218,10 @@ button { cursor: pointer; font-family: inherit; }
   $('lb-w').value = st.w; $('lb-h').value = st.h; $('lb-mat').value = st.mat; $('lb-frame').value = st.frame; $('lb-frame-custom').value = st.custom; $('lb-p1').value = st.p1; $('lb-p2').value = st.p2;
   const on = (id, ev, fn) => $(id).addEventListener(ev, fn);
   const syncInputs = () => { $('lb-w').value = st.w; $('lb-h').value = st.h; $('lb-mat').value = st.mat; $('lb-frame').value = st.frame; $('lb-frame-custom').value = st.custom; };
-  const edit = fn => e => { fn(e); $('lb-status').textContent = ''; save(); render(); };
-  on('lb-w', 'input', edit(e => { st.w = e.target.value; st.addW = st.addH = 0; }));
-  on('lb-h', 'input', edit(e => { st.h = e.target.value; st.addW = st.addH = 0; }));
-  on('lb-mat', 'input', edit(e => { st.mat = e.target.value; st.manualMat = st.mat; st.matMode = 'off'; st.addW = st.addH = 0; }));
+  const edit = fn => e => { $('lb-status').textContent = ''; fn(e); save(); render(); };   // 先清狀態再執行，這樣動作自己寫的提示不會被馬上清掉
+  on('lb-w', 'input', edit(e => { rememberTyping('w'); st.w = e.target.value; st.addW = st.addH = 0; st.matBase = null; }));
+  on('lb-h', 'input', edit(e => { rememberTyping('h'); st.h = e.target.value; st.addW = st.addH = 0; st.matBase = null; }));
+  on('lb-mat', 'input', edit(e => { rememberTyping('mat'); st.mat = e.target.value; st.manualMat = st.mat; st.matMode = 'off'; st.addW = st.addH = 0; st.matBase = null; }));
   on('lb-frame-custom', 'input', edit(e => { st.custom = e.target.value; }));
   on('lb-frame', 'change', edit(e => { st.frame = e.target.value; }));
   on('lb-shadow', 'click', edit(() => { st.shadow = !st.shadow; }));
@@ -1220,7 +1230,7 @@ button { cursor: pointer; font-family: inherit; }
   on('lb-pull', 'click', edit(() => {
     const q = quoteCm();
     if (q) remember();
-    if (q) { st.w = String(q.w); st.h = String(q.h); st.addW = st.addH = 0; $('lb-w').value = st.w; $('lb-h').value = st.h; }
+    if (q) { st.w = String(q.w); st.h = String(q.h); st.addW = st.addH = 0; st.matBase = null; $('lb-w').value = st.w; $('lb-h').value = st.h; }
     else $('lb-status').textContent = '報價單還沒有尺寸，先到報價單輸入。';
   }));
   on('lb-confirm', 'click', apply);
@@ -1231,18 +1241,20 @@ button { cursor: pointer; font-family: inherit; }
     const was = st.matMode, pick = b.dataset.mat, next = (pick !== 'off' && pick === was) ? 'off' : pick;
     if (was === 'off' && next !== 'off') st.manualMat = st.mat;
     if (was !== 'off' && next === 'off') st.mat = st.manualMat || '';
-    st.matMode = next; st.addW = st.addH = 0;
+    st.matMode = next; st.addW = st.addH = 0; st.matBase = null;
     $('lb-mat').value = st.mat;
   })));
-  on('lb-undo', 'click', () => {
-    const s = hist.pop(); if (!s) return;
-    Object.assign(st, s); syncInputs(); $('lb-status').textContent = ''; save(); render();
-  });
+  on('lb-undo', 'click', edit(undo));
   $('lb-suggest').addEventListener('click', edit(e => {
     const t = e.target.closest('[data-use]'); if (!t) return;
+    if (t.dataset.use === 'undo') { undo(); return; }
     remember();
-    if (t.dataset.use === 'side') { const k = 'add' + t.dataset.k; st[k] = Math.max(0, r1((st[k] || 0) + Number(t.dataset.v))); }
-    else if (t.dataset.use === 'mat') { st.mat = t.dataset.m; st.matMode = 'off'; st.addW = st.addH = 0; $('lb-mat').value = st.mat; }
+    if (t.dataset.use === 'side') { st['add' + t.dataset.k] = Math.max(0, r1(Number(t.dataset.v))); }   // 直接設成「總共加多少」，不是累加
+    else if (t.dataset.use === 'mat') {
+      if (st.matBase == null) st.matBase = num(st.mat) || 0;   // 第一次按時記下原本的單邊，清單以它為錨點
+      if (st.matMode !== 'off') st.manualMat = st.manualMat || '';
+      st.mat = t.dataset.m; st.matMode = 'off'; st.addW = st.addH = 0; $('lb-mat').value = st.mat;
+    }
   }));
   $('lb-result').addEventListener('click', edit(e => { if (e.target.closest('[data-use="clear"]')) { remember(); st.addW = st.addH = 0; } }));
   on('link-clear', 'click', () => { window.QQLINK.clear(); });
